@@ -1,0 +1,11 @@
+# 8 bài tự viết
+1. 12 phút: TCP nhiều client, nhận chuỗi và đảo chuỗi; một request/connection.
+2. 10 phút: UDP trả ngày +7 nếu hợp lệ, sai trả ngày hệ thống.
+3. 12 phút: TCP nhiều lượt kiểm tra số nguyên tố, QUIT kết thúc.
+4. 10 phút: gửi file có độ dài, nhận bằng buffer4096.
+5. 15 phút: Controller submit tác vụ lâu, worker, endpoint status, quyền owner.
+6. 10 phút: caro kiểm tra role/lượt/tọa độ/ô trống dưới một khóa.
+7. 12 phút: gửi ảnh TCP có blacklist/handshake và cache chung.
+8. 10 phút: mô tả và code helper ghép UDP bỏ trùng; không vẽ frame thiếu.
+
+Sau mỗi bài, đối chiếu source đúng thư mục. Với bài1 dùng Chuoi.reverse thay solve, bài2 dùng NgayThang.congBayNgay, bài3 dùng SoNguyenTo.isPrime. Ghi những dòng phải nhìn đáp án vào danh sách cần luyện lại.

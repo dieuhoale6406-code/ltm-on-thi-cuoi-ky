@@ -1,0 +1,58 @@
+# Cẩm nang Lập trình mạng: ôn trong 1 ngày
+
+**Mở [on-luyen.html](on-luyen.html) bằng trình duyệt ngay.** Trang chạy offline, không cần cài thư viện. Làm chẩn đoán trước, học các mục còn yếu, rồi viết lại code trên giấy. [Lộ trình 1 ngày](LO_TRINH_ON_TAP.md) là điểm bắt đầu khi đọc tài liệu.
+
+## Chỉ nhớ 6 khung trước
+1. TCP: `ServerSocket → accept → stream → đọc → xử lý → ghi → đóng`.
+2. Nhiều client: `accept` ở luồng chính, mỗi socket có một handler chạy bằng `start()`.
+3. UDP: `DatagramSocket → DatagramPacket → receive → getLength → send về IP/port nguồn`.
+4. Truyền byte TCP: ghi độ dài trước; nhận bằng `readFully` hoặc vòng lặp đọc đủ.
+5. Tác vụ lâu: controller nhận việc, trả `jobId`; queue/worker xử lý; client hỏi trạng thái.
+6. Dữ liệu dùng chung: khóa vùng kiểm tra + cập nhật; không chỉ khóa từng thao tác riêng.
+
+## Chạy source
+Cần JDK 17 trở lên. Mỗi bài là một chương trình độc lập, có thể có cùng tên `Server`/`Client`: **không biên dịch toàn repo cùng một lúc**.
+
+Mở PowerShell tại thư mục repo, terminal thứ nhất:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/run.ps1 -Example 01_tcp/02_gui_chuoi_nhan_ket_qua -Main Server
+```
+Terminal thứ hai:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/run.ps1 -Example 01_tcp/02_gui_chuoi_nhan_ket_qua -Main Client
+```
+Script tự biên dịch cả các helper cần dùng. TCP dùng cổng 5000, UDP và màn hình dùng 5555, caro dùng 4567, HTTP demo dùng 8080. Dừng bài cũ bằng Ctrl+C trước khi chạy bài cùng cổng. Cả hai phía mặc định chạy trên máy này (`localhost`). Muốn chạy hai máy, sửa host ở client và cho phép cổng server qua firewall trong LAN.
+
+Không dùng script? Ví dụ cơ bản không gọi helper:
+```powershell
+cd 01_tcp/01_datetime
+javac -encoding UTF-8 --release 17 Server.java Client.java
+java Server
+# Terminal khác trong cùng thư mục: java Client
+```
+
+## Tìm nhanh
+| Cần học | Mở |
+|---|---|
+| Học gấp | [Lộ trình](LO_TRINH_ON_TAP.md), [6 khung code](09_tra_cuu_nhanh/CAC_KHUNG_CODE_CAN_THUOC.md) |
+| TCP, UDP | [TCP](01_tcp/README.md), [UDP](02_udp/README.md) |
+| Hàm xử lý theo đề | [Hàm dùng chung](03_ham_xu_ly_dung_chung/README.md) |
+| Caro, chia sẻ màn hình | [Ứng dụng](04_ung_dung_trong_buoi_hoc/README.md) |
+| Câu hệ thống | [MVC và worker](05_he_thong_MVC/README.md) |
+| Đề cho thiết kế/code module | [Thiết kế ↔ code](06_thiet_ke_va_code_module/README.md) |
+| Đề cũ, bài luyện | [Giải đề](07_giai_de_cu/README.md), [Luyện code giấy](08_luyen_code_giay/README.md) |
+| Kiểm tra độ phủ | [Ma trận](MA_TRAN_BAO_PHU.md) |
+
+## Quy ước học
+- **P1**: phải học trong ngày; **P2**: vận dụng khi đã nhớ khung; **P3**: bài khó/đọc sau.
+- Code viết tay bỏ phần giao diện khi đề không hỏi; giữ imports, giao thức, điều kiện dừng, đóng tài nguyên. Không bỏ các điều kiện quyết định tính đúng.
+- `CODE_TAY.md` ghi rõ khi là đoạn trích, phần nào cần đặt vào lớp/hàm; không đánh đồng snippet với chương trình độc lập.
+- Bản chạy được vẫn là ví dụ học tập: dữ liệu job/phòng ở RAM, mất khi tắt server. Giới hạn cụ thể nằm trong từng bài.
+- Kiểm tra bằng `python tools/check.py`; báo cáo kiểm tra thực tế ở [KIEM_THU.md](KIEM_THU.md).
+
+## Nguồn và phạm vi
+Đối chiếu bảng code lớp “2415 Lập trình mạng”, tab “Nội dung” (buổi 2–12), code Java trong workspace, đề được cung cấp từ 2021–2025 và slide môn học. Bám thông báo hiện tại: **thi code giấy TCP/UDP + câu hệ thống**. Quy định được dùng tài liệu trong đề cũ không thay thế quy định thi hiện tại.
+
+Nguồn lớp: https://docs.google.com/spreadsheets/d/1Qt1hapk9emsJdzYrRnJmDIl8tfy1vrefBWuziEiIWzM/edit#gid=1891413578
+
+Repo chứa lời giải và tài liệu tự biên soạn, không kèm bản đề/bài làm sinh viên hay danh sách lớp. Đây là bộ ôn theo nguồn đã cung cấp, không phải cam kết dự đoán mọi câu thi mới.

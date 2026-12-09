@@ -1,0 +1,9 @@
+# Trạng thái kiểm tra
+
+Theo yêu cầu người học, đã dừng chạy thử/biên dịch và ưu tiên bàn giao source để học. Không cần chạy kiểm thử để sử dụng cẩm nang hoặc HTML.
+
+Trước khi dừng, 27 nhóm source Java độc lập đã biên dịch được bằng chế độ Java17. Kiểm tra helper đã qua: ngày STRICT, số học đối chiếu vét cạn miền nhỏ, ghép frame đảo/trùng/thiếu, job owner/completion/giới hạn queue. Một số source bổ sung sau đó chưa được biên dịch lại.
+
+Chưa hoàn thành kiểm thử end-to-end mạng: môi trường chặn kết nối loopback với WinError10013. Chưa deploy Servlet/JSP, chưa kiểm tra chụp màn hình/GUI trực tiếp, chưa chạy kiểm tra tương tác HTML. Không coi đây là các phần đã chạy xác nhận.
+
+`tools/check.py` là script tùy chọn để tự kiểm tra sau nếu muốn, không cần dùng trong ngày ôn cuối. `tools/run.ps1` chỉ biên dịch/chạy bài được chọn; hướng dẫn ở README.md.

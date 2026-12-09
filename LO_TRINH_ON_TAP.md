@@ -1,0 +1,28 @@
+# Lộ trình 1 ngày: 8 giờ học tập trung, có nghỉ
+
+Nếu còn ít hơn 8 giờ: ưu tiên các hàng P1; dành thời gian tự viết, không chỉ đọc.
+
+| Thời lượng | Việc làm | Đạt khi nào |
+|---|---|---|
+| 20 phút | Mở HTML, chẩn đoán 12–20 câu | Biết 3 chủ đề yếu nhất |
+| 70 phút P1 | TCP bài 02, 03, 04 | Tự viết server nhiều client và client; giải thích `start()` |
+| 50 phút P1 | UDP bài 01, 02; chuyển TCP ↔ UDP | Tự viết request/response, trả đúng port, UTF-8 đúng byte |
+| 30 phút P1 | Đọc đủ byte, file TCP, timeout | Viết vòng lặp nhận đủ; phân biệt EOF và timeout |
+| 80 phút P1 | MVC, tác vụ lâu, queue/worker, polling, session | Vẽ luồng và viết câu trả lời 10 dòng |
+| 40 phút P2 | Ngày tháng, chuỗi, số nguyên tố | Thay `solve()` mà không sửa khung mạng |
+| 50 phút P2 | Livestream TCP và UDP | Giải thích cache chung, frameId, packetId, bỏ frame thiếu |
+| 30 phút P2 | Caro, phòng, khóa dữ liệu | Viết kiểm tra quyền/lượt/ô trống trong một vùng khóa |
+| 60 phút | Làm đề thử 1 trên giấy, không xem đáp án | Hoàn thành đủ hai phần |
+| 30 phút | Chấm checklist, làm lại câu sai trong HTML | Viết lại được chỗ vừa sai |
+| 20 phút | Đọc bảng lỗi, nhắc lại 6 khung | Kể được luồng mà không nhìn tài liệu |
+
+Tổng 480 phút học. Sau mỗi 45–60 phút nghỉ 5–10 phút, ăn và ngủ đủ trước khi thi. P3 (toán modulo 2023, tối ưu nâng cao) chỉ đọc nếu P1 đã vững.
+
+## Cách học một mẫu trong 15 phút
+1. Đọc luồng giao tiếp trong 2 phút.
+2. Đọc code và nói mục đích từng dòng trong 4 phút.
+3. Che code, viết lại trong 6 phút.
+4. So checklist trong 3 phút; khoanh lỗi và viết lại chính đoạn đó.
+
+## Khi bị bí trong phòng thi
+Viết trước: cổng/host, loại socket, thông điệp request/response, thứ tự gửi nhận, vòng lặp và điều kiện dừng. Tách `solve(input)` để có điểm phần giao tiếp. Với câu hệ thống, vẽ controller → queue → worker → result store và client → status; sau đó code đúng module được hỏi.

@@ -1,0 +1,32 @@
+import java.io.*;
+import java.net.*;
+import java.util.Random;
+public class Server {
+    public static void main(String[] args) throws Exception {
+        try (ServerSocket server=new ServerSocket(5000)) {
+            while (true) {
+                Socket s=server.accept(); new Thread(() -> serve(s)).start();
+            }
+        }
+    }
+    static void serve(Socket socket) {
+        try (Socket s=socket) {
+            s.setSoTimeout(10000);
+            DataInputStream in=new DataInputStream(s.getInputStream());
+            DataOutputStream out=new DataOutputStream(s.getOutputStream());
+            StringBuilder secret=new StringBuilder(); Random random=new Random();
+            String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+            for(int i=0;i<30;i++) secret.append(alphabet.charAt(random.nextInt(52)));
+            while(true) {
+                String guess=in.readUTF(), reply;
+                if (!Chuoi.alphabet(guess)) reply="Khong dung dinh dang";
+                else {
+                    int c=guess.compareTo(secret.toString());
+                    reply=c==0 ? "Chuc mung vi da doan dung" : c>0 ? ">" : "<";
+                }
+                out.writeUTF(reply); out.flush();
+                if(reply.equals("Chuc mung vi da doan dung")) return;
+            }
+        } catch(Exception e) { System.out.println("Đóng client: "+e.getMessage()); }
+    }
+}
