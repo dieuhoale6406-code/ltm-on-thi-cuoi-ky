@@ -16,3 +16,6 @@ Chưa hoàn thành kiểm thử end-to-end mạng: môi trường chặn kết n
 
 
 Lần dọn cấu trúc: đã bỏ helper không còn được ví dụ sử dụng và các ca kiểm thử helper cũ; bài TCP04 giữ phiên đến QUIT. Chỉ rà tham chiếu/tài liệu, không biên dịch hoặc chạy server.
+
+
+Bài TCP05 đổi sang EOF; bản độ dài giữ riêng. Chưa biên dịch/chạy Java hoặc truyền file thực tế theo yêu cầu học source.

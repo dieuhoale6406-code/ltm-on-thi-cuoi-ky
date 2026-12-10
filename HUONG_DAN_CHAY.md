@@ -28,3 +28,6 @@ Ví dụ truyền file: biên dịch/chạy server bằng PowerShell:
 ./tools/run.ps1 -Example 01_tcp/05_truyen_file -Main Server -ProgramArgs 'C:\duong-dan\anh.jpg'
 ```
 Client mặc định ghi received-file.bin ở thư mục bạn chạy lệnh; để chọn file đích, truyền -ProgramArgs 'received-anh.jpg'. Không truyền file nguồn/đích cùng tên.
+
+
+Bài TCP05 hiện mặc định dùng EOF: một file rồi đóng kết nối, không cần truyền độ dài. Server mặc định đọc LTM_all.pdf trong workspace, client mặc định ghi received-file.bin; vẫn có thể truyền ProgramArgs để chọn file khác. Bản trước có long độ dài chuyển vào 01_tcp/05_truyen_file/ban_do_dai.

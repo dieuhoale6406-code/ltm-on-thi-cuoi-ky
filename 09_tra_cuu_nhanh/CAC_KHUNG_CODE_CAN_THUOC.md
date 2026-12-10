@@ -84,7 +84,7 @@ public class Client {
 ## 5. Thêm nhiều client / truyền byte
 Nhiều client: main dùng `new Handler(server.accept()).start();`; Handler extends Thread, đọc/xử lý/ghi ngay trong run. Bản đủ ở [TCP04](../01_tcp/04_nhieu_client/CODE_TAY.md).
 
-Ảnh TCP: phía gửi `dos.writeInt(data.length); out.write(data); dos.flush();`. Phía nhận kiểm tra len rồi `byte[] data = new byte[len]; dis.readFully(data);`. File lớn dùng long remaining và buffer, xem [TCP05](../01_tcp/05_truyen_file/CODE_TAY.md).
+Ảnh TCP: phía gửi `dos.writeInt(data.length); dos.write(data); dos.flush();`. Phía nhận kiểm tra len rồi `byte[] data = new byte[len]; dis.readFully(data);`. File một lần rồi đóng: dùng int c; while((c=bis.read())!=-1) bos.write(c); như [TCP05 đơn giản](../01_tcp/05_truyen_file/CODE_TAY.md). Khi cần nhận đúng N byte/giữ kết nối, xem [bản độ dài bổ sung](../01_tcp/05_truyen_file/ban_do_dai/README.md).
 
 ## 6. Câu hệ thống MVC
 Controller gọi bo.submit, trả jobId sớm. BO mở `new Thread() { public void run() { /* TCP gửi/nhận ở đây */ } }.start();`. Kết quả gắn với jobId; worker lỗi thì FAILED. Không join/get ngay trong request.

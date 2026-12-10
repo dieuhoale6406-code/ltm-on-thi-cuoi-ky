@@ -41,3 +41,6 @@ Code mẫu TCP/UDP xử lý ngay trong main/run, không yêu cầu học helper 
 
 
 Bản thống nhất cách viết dùng dis/dos và gộp giá trị chỉ chuyển tiếp. Bài09,10,18,27,34 đổi nghĩa một số ô, nên lần đầu mở bản mới chỉ lượt làm cũ của5 bài này được xóa; các bài khác giữ tiến độ. Lần mở sau giữ bình thường.
+
+
+Bài13 đổi sang truyền file đến EOF theo bản ngắn. Chỉ lượt làm cũ của bài13 được xóa một lần vì đáp án đã thay đổi; các bài khác giữ nguyên. Bản N-byte vẫn nằm trong source bổ sung.

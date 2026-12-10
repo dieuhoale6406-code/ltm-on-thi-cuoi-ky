@@ -1,7 +1,9 @@
-# Luyện: Truyền file nhị phân
+# Luyện truyền file — học bản EOF trước
 
-1. Chạy và giải thích toàn bộ lần gửi/nhận: Server cần tham số file, client nhận đường dẫn đích tùy chọn. File rỗng có độ dài 0 vẫn đúng. So hash SHA256 nguồn/đích. Mất kết nối giữa file phải báo thiếu dữ liệu.
-2. Không nhìn source, viết lại hai phía trên giấy. Khoanh nơi bị chặn chờ dữ liệu.
-3. Đổi trực tiếp đoạn xử lý thành vòng lặp kiểm tra số nguyên tố; nếu bài không có request, thêm request và mô tả thứ tự mới.
-4. Tắt một phía bất ngờ: viết cách thoát phiên và giữ server tiếp tục.
-5. Tự chấm: đúng socket; đúng peer/port; đúng kiểu dữ liệu; đúng thứ tự; đúng điều kiện dừng; đủ đóng tài nguyên. Mỗi mục một điểm; thiếu mục nào viết lại mục đó.
+1. Viết lại vòng int c; while((c=bis.read())!=-1) bos.write(c); ở hai phía.
+2. Chỉ ra server đọc file/ghi socket, client đọc socket/ghi file.
+3. Bỏ bos.write(-1). Giải thích vì sao nó ghi byte255 thay vì tạo EOF.
+4. Giải thích nếu server flush nhưng chưa đóng đầu gửi thì client còn chờ gì.
+5. Sau khi hiểu, so [bản độ dài](ban_do_dai/README.md): vì sao cần N, left và ghi đúng n byte vừa nhận?
+
+Khi tự thử, so nội dung/hash nguồn và đích; chỉ thấy PDF mở được chưa đủ kết luận file giống hệt. Tôi không chạy thử/biên dịch theo yêu cầu học source.
