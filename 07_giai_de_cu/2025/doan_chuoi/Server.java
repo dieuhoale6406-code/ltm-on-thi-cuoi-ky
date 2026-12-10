@@ -18,7 +18,6 @@ class XuLy extends Thread {
     XuLy(Socket s) { this.s = s; }
     public void run() {
         try (s) {
-            s.setSoTimeout(10000);
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
             String secret = "";

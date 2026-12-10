@@ -1,11 +1,32 @@
-# Đề 2025: đoán chuỗi và livestream
+# Hai đề 2025 — TCP chính, UDP để đối chiếu
 
-> **Nguồn và phạm vi:** Lời giải viết lại theo đề đoán chuỗi tháng5/livestream tháng12 năm2025. BigInteger tìm kiếm nhị phân là cách giải tôi chọn; không phải code thầy. Không lược thuật toán rồi gọi là đã giải đầy đủ yêu cầu gợi ý tự động. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+**Nguồn:** yêu cầu TCP và câu hỏi chuyển UDP từ hai đề05/2025,12/2025 bạn cung cấp; mọi source/lời giải ở đây do tôi biên soạn, không phải code/đáp án chính thức của thầy. [Bảng nguồn](../../NGUON_VA_PHAN_BO_SUNG.md).
 
-Tháng5: [đoán chuỗi](doan_chuoi/Server.java), [Client gợi ý tự động](doan_chuoi/Client.java). Server giữ secret30 ký tự A-Z/a-z riêng cho từng phiên. Input có ký tự khác alphabet →sai định dạng. So `guess.compareTo(secret)`: >0 phản hồi “>”, <0 phản hồi “<”; bằng thì chúc mừng và đóng.
+| Bài | Bản TCP bám đề | Biến thể UDP |
+|---|---|---|
+| Đoán chuỗi30 ký tự | [TCP: nhập tay + gợi ý](doan_chuoi/README.md) | [UDP: giữ x riêng từng Client](doan_chuoi_udp/README.md) |
+| Livestream | [TCP: blacklist, chụp chung, timeout](livestream_tcp/README.md) | [UDP: cùng handshake, chia/ghép ảnh](livestream_udp/README.md) |
 
-Client có gợi ý bằng tìm kiếm nhị phân trên52^30 chuỗi cùng độ dài. Thứ tự ký tự A..Z rồi a..z khớp String.compareTo ở miền ASCII. BigInteger chứa chỉ số; tối đa khoảng172 lần đoán. “>” nghĩa guess quá lớn nên giảm hi; “<” tăng lo. Không đoán random mãi hoặc đảo chiều dấu. Server vẫn chấp nhận input alphabet độ dài khác30 theo đề; client tự động chọn miền30 vì biết secret dài30.
+**Hai đề đều hỏi chuyển UDP bằng mô tả, không bắt code UDP.** Các thư mục UDP mới là bản tôi bổ sung theo yêu cầu ôn biến thể của bạn; không khẳng định đó là đề UDP riêng thầy đã ra.
 
-Server phản hồi nhanh vì chỉ validate và compare, không dò secret. Client read timeout1s; đây không phải bảo đảm deadline cứng mạng/OS. Phần system xử lý lâu dùng câu trả lời10 dòng phần05.
+## Đoán chuỗi: học đúng tương tác đề
 
-Tháng12: [livestream TCP](livestream_tcp/Server.java) và [Client](livestream_tcp/Client.java). Giữ blacklist, handshake, frame cache dùng chung, ngắt client và timeout10s. Câu UDP yêu cầu mô tả thay đổi cùng ưu/nhược, không cần dựng toàn bộ media stack mới; mẫu đầy đủ UDP ở năm2024.
+Server tạo x dài30 chữ cái, giữ nguyên qua các lượt của một Client. Client nhập y, gửi, đọc phản hồi; sai định dạng vẫn để Server báo. `>` nghĩa y>x, `<` nghĩa y<x. Thắng thì kết thúc.
+
+Client hiện **có nhập bàn phím**: Enter dùng gợi ý, nhập khác gửi đúng chuỗi nhập. Gợi ý tìm từng ký tự bằng String và chỉ số lo/hi/mid, không cần BigInteger; mạng vẫn chỉ Socket/dis/dos hoặc DatagramSocket/Packet. Không còn bản tự gửi liên tục làm Client chính.
+
+Đề đòi phản hồi Server không quá1s: Server chỉ kiểm tra/so sánh, Client read timeout1000ms để giới hạn chờ; timeout này không tự bảo đảm tốc độ Server. Không đặt giới hạn10s cho người dùng nhập bàn phím ở Server nữa.
+
+## Livestream: giữ nguyên từ khóa đề khi chuyển
+
+TCP/UDP trong thư mục2025 cùng dùng Please livestream → OK, Get Video → ảnh. UDP2024 dùng Xin phep xem livestream/Dong y/Nhan hinh anh theo đề2024; không trộn Client/Server khác bộ.
+
+## Câu hệ thống của đề tháng5
+
+Đề này yêu cầu queue, kết quả theo account và tối đa10 dòng trích từ project đã làm. Học [luồng MVC–Worker](../../05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), nhưng khi trả lời đúng đề phải thêm [queue](../../05_he_thong_MVC/03_hang_doi_worker_jobId/README.md) và [session/owner](../../05_he_thong_MVC/05_session_phan_quyen_ket_qua/README.md). Tên thành viên, đóng góp và code project thực tế xem [khung trình bày](../MAU_TRINH_BAY_PROJECT.md); không bịa từ demo n².
+
+## Có phải mọi dòng đều cần thuộc?
+
+Không. Thuộc khung gửi/nhận, vòng lặp, điều kiện dừng, trạng thái của từng người và module đề hỏi. Gợi ý là thuật toán thêm để đáp ứng phần điểm tối đa; GUI và ghép ảnh cần nhiều dòng hơn bài chuỗi. Đã giữ main/run và dis/dos thống nhất; không bỏ các bước cần cho yêu cầu đề chỉ để code ngắn hơn.
+
+Không biên dịch/chạy trong lần chỉnh này; chưa có bộ kết quả thực thi để nộp. Các hướng dẫn chạy là tùy chọn.

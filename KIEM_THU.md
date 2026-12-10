@@ -9,3 +9,5 @@ Code giấy Servlet là đoạn trích module với các giả định được 
 Một số phiên bản trước từng được biên dịch hoặc rà riêng; kết quả lịch sử đó không xác nhận cho source đã sửa lần này. Các dòng đầu ra trong hướng dẫn chạy là kết quả mong đợi, không phải kết quả chạy mới.
 
 `tools/run.ps1` và `tools/check.py` chỉ là công cụ tùy chọn nếu bạn muốn tự chạy về sau. Không cần dùng chúng để học source hay mở HTML offline.
+
+Lần bám hai đề2025: thêm biến thể UDP đoán chuỗi/livestream, sửa Client TCP nhập tay kèm gợi ý, thêm blacklist tĩnh/log livestream. Chỉ sửa/rà source, không biên dịch hoặc chạy Java/server/GUI.

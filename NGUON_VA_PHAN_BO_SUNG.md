@@ -56,10 +56,14 @@ TCP02 → TCP04 → UDP01–02 → MVC08/CODE_GIAY → luồng và deployment. S
 | [07_giai_de_cu/2022](07_giai_de_cu/2022/README.md) | Lời giải tôi viết theo yêu cầu ngày/tháng/năm nguyên tố trong đề 2022 bạn cung cấp. | Ngay binh thuong và Khong dung dinh dang là chuỗi tôi thêm cho nhánh đề không quy định; không phải nguyên văn đề. |
 | [07_giai_de_cu/2023](07_giai_de_cu/2023/README.md) | Lời giải tôi viết theo bài số học trong đề 2023; thuật toán và kiểm tra do tôi chọn. | P3: không học thuộc ngày cuối. BAD_INPUT/NO_SOLUTION/SEARCH_TIMEOUT là mở rộng do tôi thêm, không phải protocol nguyên văn đề. |
 | [07_giai_de_cu/2024](07_giai_de_cu/2024/README.md) | Lời giải viết lại theo dạng livestream UDP tháng5/TCP tháng12 trong đề 2024. | Source chia sẻ với các ví dụ màn hình; header/cache/TTL và cấu hình không phải nguyên văn đề. |
-| [07_giai_de_cu/2025](07_giai_de_cu/2025/README.md) | Lời giải viết lại theo đề đoán chuỗi tháng5/livestream tháng12 năm2025. | BigInteger tìm kiếm nhị phân là cách giải tôi chọn; không phải code thầy. Không lược thuật toán rồi gọi là đã giải đầy đủ yêu cầu gợi ý tự động. |
+| [07_giai_de_cu/2025](07_giai_de_cu/2025/README.md) | Lời giải viết lại theo đề đoán chuỗi tháng5/livestream tháng12 năm2025. | Gợi ý tìm từng ký tự bằng String/lo/hi là cách giải tôi chọn; không phải code thầy. Đã bỏ BigInteger ở Client đoán chuỗi để dễ học. Không lược thuật toán rồi gọi là đã giải đầy đủ yêu cầu gợi ý tự động. |
 | [07_giai_de_cu](07_giai_de_cu/README.md) | Phân loại và lời giải do tôi viết theo các tệp đề bạn cung cấp, không phải đáp án chính thức. | Hình thức thi theo hướng dẫn từng tệp; bộ 5 đề ghi đề luyện viết tay, không xác nhận là đề thi thật. |
 | [08_luyen_code_giay](08_luyen_code_giay/README.md) | Toàn bộ câu luyện, đề thử1/2, điểm, thời gian và đáp án ở phần này do tôi biên soạn. | Không nhầm với bộ 5 đề Word bạn cung cấp hay đề thi chính thức. |
 | [09_tra_cuu_nhanh](09_tra_cuu_nhanh/ON_LAI_TRUOC_KHI_THI.md) | Các khung, bảng chọn mẫu và checklist do tôi tổng hợp từ bài ôn. | Tài liệu nhắc ý, không phải nguyên văn lời thầy. |
+
+## Biến thể UDP bổ sung theo yêu cầu ôn hai đề2025
+
+[Đoán chuỗi UDP](07_giai_de_cu/2025/doan_chuoi_udp/README.md) và [livestream UDP](07_giai_de_cu/2025/livestream_udp/README.md) là source tôi chuyển từ TCP theo yêu cầu của bạn. Hai đề gốc chỉ đòi mô tả chuyển UDP, không cần code. Client đoán chuỗi TCP đã sửa thành nhập tay kèm gợi ý; các giới hạn/thuật toán bổ sung được ghi ngay README bài.
 
 ## Quy ước dễ bị nhầm với yêu cầu đề
 

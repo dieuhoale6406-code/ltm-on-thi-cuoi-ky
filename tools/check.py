@@ -112,7 +112,7 @@ def protocol_tests():
         assert 'hop le' in run(['java','-cp',outputs['07_giai_de_cu/2023'],'Client','14'])
         assert 'NO_SOLUTION' in run(['java','-cp',outputs['07_giai_de_cu/2023'],'Client','8'])
     with server('07_giai_de_cu/2025/doan_chuoi',5000):
-        assert 'Chuc mung' in run(['java','-cp',outputs['07_giai_de_cu/2025/doan_chuoi'],'Client'])
+        assert 'Chuc mung' in run(['java','-cp',outputs['07_giai_de_cu/2025/doan_chuoi'],'Client'],input='\n'*200)
     with server('05_he_thong_MVC/04_kiem_tra_tien_do_lay_ket_qua',8080):
         assert 'DONE' in run(['java','-cp',outputs['05_he_thong_MVC/04_kiem_tra_tien_do_lay_ket_qua'],'Client'])
     print('PASS protocols: TCP concurrency/session/date/file/timeout, UDP reply/multiple-clients/retry/reassembly, exam 2023/2025, HTTP 202+poll',flush=True)
