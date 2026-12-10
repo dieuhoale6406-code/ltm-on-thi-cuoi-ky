@@ -9,41 +9,76 @@
 ```text
 Browser --HTTP--> Controller --> BO.submit(n)
                                   | tạo Job + start Thread
-Browser <--202 + jobId-------------| trả ngay
+Browser <--202 + View + jobId------| trả ngay
 
 Thread BO --TCP: long n--> Worker --Model.solve--> long kết quả
 Thread BO lưu result, rồi state = DONE (lỗi thì FAILED)
 
-Browser --GET id--> Controller --> BO.find(id) --> trạng thái/kết quả
+View tự gọi GET id mỗi 1 giây --> Controller --> BO.find(id) --> trạng thái/kết quả
 ```
 
 Không gọi solve, không chờ readLong, không join trong Controller. Chờ TCP nằm ở thread nền của BO. Worker là chương trình ServerSocket ở máy con, không phải tên khác của thread BO.
 
 ## 2. Controller: đoạn trích Servlet
 
-Giả định BO đã khởi tạo **một lần**; n đã kiểm tra là số từ 0 đến 10^9; id khác null. Imports/lớp Servlet do đề cung cấp hoặc tự viết theo yêu cầu. Đây là đoạn trích module, không phải file Java độc lập.
+Giả định Servlet ánh xạ `/jobs`, BO đã khởi tạo **một lần**; n đã kiểm tra là số từ 0 đến 10^9; id khác null. Imports/lớp Servlet do đề cung cấp hoặc tự viết theo yêu cầu (`javax.servlet.*`, `javax.servlet.http.*`, `java.io.*`). Đây là đoạn trích module, không phải file Java độc lập. `trang_thai.jsp` bên dưới nằm ở thư mục gốc webapp.
+
+POST nộp việc **một lần**, rồi forward ngay sang View; forward chỉ dựng trang ngắn, không chờ solve. View chứa URL GET rõ ràng để lần tải sau chỉ hỏi kết quả, không gửi lại POST.
 
 ```java
-protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
     try {
         Job job = bo.submit(Long.parseLong(req.getParameter("n")));
         resp.setStatus(202);
-        resp.getWriter().print(job.id);
+        String state = job.state;
+        req.setAttribute("id", job.id);
+        req.setAttribute("state", state);
+        req.setAttribute("result", state.equals("DONE") || state.equals("FAILED") ? job.result : "");
+        req.getRequestDispatcher("/trang_thai.jsp").forward(req, resp);
     } catch (java.util.concurrent.RejectedExecutionException e) {
         resp.sendError(503);
     }
 }
 
-protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
     Job job = bo.find(req.getParameter("id"));
     if (job == null) { resp.sendError(404); return; }
     String state = job.state;
-    resp.getWriter().println(state);
-    if (state.equals("DONE") || state.equals("FAILED")) resp.getWriter().print(job.result);
+    resp.setHeader("Cache-Control", "no-store");
+    req.setAttribute("id", job.id);
+    req.setAttribute("state", state);
+    req.setAttribute("result", state.equals("DONE") || state.equals("FAILED") ? job.result : "");
+    req.getRequestDispatcher("/trang_thai.jsp").forward(req, resp);
 }
 ```
 
 Chỉ cần thuộc: POST nộp việc và trả mã; GET chỉ đọc việc đã lưu. Nếu input chưa được kiểm tra thì phải kiểm tra/nhận lỗi và trả 400. Nếu đề có đăng nhập thì kiểm tra session và owner, không trả job của người khác.
+
+### View: trang_thai.jsp tự hỏi lại, dừng khi xong/lỗi
+
+```jsp
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%
+String state = (String) request.getAttribute("state");
+%>
+<!doctype html>
+<html><head>
+<% if (!state.equals("DONE") && !state.equals("FAILED")) { %>
+    <meta http-equiv="refresh"
+          content="1;url=<%= request.getContextPath() %>/jobs?id=<%= request.getAttribute("id") %>">
+<% } %>
+</head><body>
+<p>Ma viec: ${id}</p>
+<p>Trang thai: ${state}</p>
+<p>Ket qua: ${result}</p>
+</body></html>
+```
+
+`content="1;url=..."` bảo trình duyệt sau1 giây tải URL **GET /jobs?id=...**. Mỗi GET chỉ find rồi trả View mới; chưa xong thì trang mới lại có meta refresh. DONE/FAILED thì không sinh meta refresh, nên dừng hỏi. Các giá trị id/state/result của demo do Server sinh (UUID, trạng thái cố định, kết quả số/thông báo lỗi cố định); khi hiển thị dữ liệu người dùng trong bài khác cần escape HTML.
+
+Hai method cố ý đặt thuộc tính và forward trực tiếp, không giấu phần hiển thị trong hàm tiện ích dùng chung. Bản `Controller.java` chạy JDK HTTP dùng `View.java` thay JSP nhưng giữ cùng luồng; không ghép nguyên đoạn Servlet vào lớp HttpHandler đó.
 
 ## 3. BO: 6 bước cần nhớ
 
@@ -201,5 +236,17 @@ Browser --HTTP8080--> Controller + BO --TCP6001--> Worker + Model
 ```
 
 Có Worker2 thì thêm nhánh TCP tới máy Worker2; mỗi job chọn một worker. Một job không tự bị chia đôi. Chạy hai worker cùng laptop chỉ mô phỏng hai tiến trình.
+
+## 8. Đối chiếu 3 ý thầy nhấn mạnh
+
+| Ý thầy | Chỗ đáp ứng |
+|---|---|
+| Worker độc lập, POST xong không chết | WorkerServer là tiến trình riêng; main có while(true) accept tiếp. Xong một job chỉ đóng Socket s và kết thúc Thread xử lý job đó, không đóng ServerSocket hoặc thoát chương trình. |
+| Tác vụ nặng chạy riêng, trả View sớm | BO start Thread rồi return Job; Controller forward View ngay, không join/get/readLong chờ kết quả trong request. Phần readLong nằm trong run của BO. |
+| View lâu lâu tải lại xem xong chưa | JSP trên GET theo id mỗi1s; Controller chỉ find. DONE/FAILED dừng refresh. Không gọi submit/solve lại khi tải View. |
+
+**Timeout nào đã được giải quyết?** Request HTTP không còn phải giữ mở suốt lúc solve vài phút. Không có bảo đảm mọi loại timeout biến mất: BO vẫn giới hạn connect3s/read4 phút; Worker chờ input10s, không phải chỉ được solve10s. Việc có thể chạy lâu hơn4 phút thì phải đặt read timeout BO phù hợp hoặc thiết kế lấy kết quả riêng.
+
+**DAO/DB trong hình thầy:** bản demo này giữ Job ở Map RAM của BO để học luồng; chưa có DAO/DB lưu bền. Kết thúc POST không xóa Job và không giết Worker. Nhưng restart Web Server làm mất Map; restart Worker cũng có thể làm mất việc đang chạy. Nếu đề bắt lưu DB/owner/queue thì bổ sung đúng module, không gọi bản RAM là đã có DB.
 
 **Không cần thuộc:** parser HTTP, HTML, WebMain, UUID và cấu hình pool. Nếu đề cho protocol `id + inputKey` như bộ 5 đề luyện thì theo đúng đề, xem [bảng đối chiếu](../THEO_5_DE_LUYEN.md); không trộn với long → long của bài minh họa này.

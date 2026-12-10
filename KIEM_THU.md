@@ -11,3 +11,5 @@ Một số phiên bản trước từng được biên dịch hoặc rà riêng;
 `tools/run.ps1` và `tools/check.py` chỉ là công cụ tùy chọn nếu bạn muốn tự chạy về sau. Không cần dùng chúng để học source hay mở HTML offline.
 
 Lần bám hai đề2025: thêm biến thể UDP đoán chuỗi/livestream, sửa Client TCP nhập tay kèm gợi ý, thêm blacklist tĩnh/log livestream. Chỉ sửa/rà source, không biên dịch hoặc chạy Java/server/GUI.
+
+Đối chiếu ảnh bảng và3 ý thầy về MVC: bổ sung Controller Servlet trả View/JSP tự GET trong CODE_GIAY, phân biệt vòng đời WorkerServer/Thread công việc và HTTP/TCP timeout. Bản JDK HTTP đã có View tự tải lại từ trước. Chỉ rà tài liệu; không biên dịch/deploy Servlet/JSP hoặc chạy web/Worker.

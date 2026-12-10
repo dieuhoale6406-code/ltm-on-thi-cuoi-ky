@@ -10,6 +10,8 @@ TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main +
 
 Không cần biên dịch/chạy để học. Ví dụ này được bổ sung theo yêu cầu đọc source, **chưa chạy kiểm thử**. Chỉ dẫn chạy ở cuối nếu bạn muốn tự thực hiện.
 
+**Đối chiếu ba ý thầy vừa nhấn mạnh:** WorkerServer chạy riêng và tiếp tục accept sau mỗi job; BO mở Thread rồi trả View sớm; View GET theo jobId mỗi1s đến DONE/FAILED. [CODE_GIAY.md](CODE_GIAY.md) đã có Controller Servlet forward sang JSP tự tải lại, cùng bảng đối chiếu ở mục8. Sơ đồ thầy có DAO/DB; source demo vẫn giữ Job trong Map RAM, không được coi đó là đã triển khai DAO/DB lưu bền.
+
 ## 1. Hai lời dặn là hai mức của cùng một cách cải thiện
 
 | Yêu cầu | Cách trả lời |
