@@ -84,3 +84,7 @@ Không chạy/biên dịch trong lần rà này. Các file bạn đang chỉnh �
 ## Rút source2025 theo mẫu bạn gửi
 
 Hai bài TCP dùng Thread ngay trong main, dis/dos, try(s); livestream GUI chỉ JFrame/JPanel, capture cài ngay trong Server.java. Client.java đoán chuỗi là bản mạng cơ bản chưa có gợi ý; ClientGoiY.java mới bao gồm phần gợi ý của đề để đạt điểm tối đa. Không bỏ yêu cầu này khi rút gọn. Các CODE_TAY đồng bộ bản cơ bản.
+
+## Đề ngắn khuyết module MVC
+
+[luyen-dien-module.html](05_he_thong_MVC/luyen-dien-module.html) gồm5 đề do tôi soạn theo3 ý thầy bạn cung cấp. Cố định một bài long→long, cho sẵn Job/Model/khung để chỉ điền một module. Không phải đề chính thức; không có compiler/chấm tự động toàn module. DAO/account/queue là tình huống theo đề, không tự coi bản RAM đã đáp ứng chúng.

@@ -1,4 +1,6 @@
-# MVC–Worker: bản cần học để viết tay
+# MVC–Worker: bản đầy đủ để tra khi luyện module
+
+**Muốn học ngắn:** mở [5 đề khuyết một module](../luyen-dien-module.html) trước. Mỗi bài chỉ có một khối cần điền; file này để tra source, không yêu cầu học thuộc toàn bộ.
 
 **Nguồn:** kiến trúc bám lời dặn của thầy bạn chép trong chat. Toàn bộ code dưới do tôi biên soạn, không phải source thầy. Bài tính n², Job trong RAM, các cổng và giới hạn số việc là lựa chọn minh họa của tôi.
 

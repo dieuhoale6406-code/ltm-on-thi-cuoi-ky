@@ -2,9 +2,11 @@
 
 > **Nguồn và phạm vi:** Tài liệu và công cụ ôn tập do tôi biên soạn. Không phải nguồn nguyên văn của thầy; lịch học và ưu tiên là đề xuất của tôi. [Bảng nguồn toàn repo](NGUON_VA_PHAN_BO_SUNG.md).
 
+**MVC: học bản ngắn mới trước** → [5 đề khuyết một module](05_he_thong_MVC/luyen-dien-module.html). Cho sẵn Job/Model, chỉ điền4–20 dòng; có đáp án/checklist và không cần chạy Java.
+
 **Hai đề2025 đã có TCP và biến thể UDP:** [mở bảng chọn bài](07_giai_de_cu/2025/README.md). Client đoán chuỗi cơ bản ngắn, bản gợi ý ở ClientGoiY.java; livestream TCP có GUI JPanel tối giản.
 
-**Đã rà nguồn toàn repo:** [phần nào do tôi thêm, phần nào bám tài liệu](NGUON_VA_PHAN_BO_SUNG.md). **MVC học một mạch:** [code giấy đồng bộ với source](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), giao thức long → long.
+**Đã rà nguồn toàn repo:** [phần nào do tôi thêm, phần nào bám tài liệu](NGUON_VA_PHAN_BO_SUNG.md). **MVC học một mạch:** [bài luyện module ngắn](05_he_thong_MVC/luyen-dien-module.html); [code giấy đầy đủ để tra](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md).
 
 **UDP đã rút gọn:** [nguồn từng mục và thứ tự học](02_udp/README.md). Mục 03–06 là bài/bảng ôn biên soạn thêm; ưu tiên thuộc 01–02 trước.
 

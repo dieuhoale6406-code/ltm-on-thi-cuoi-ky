@@ -19,3 +19,5 @@ Rút hai bài2025 theo mẫu người học: Server Thread trong main, Client li
 Rà khả năng đổi module MVC theo đề: ghi rõ phạm vi ví dụ n², thêm bảng đối chiếu hợp đồng/caller/protocol và checklist. Sửa ví dụ06/ghi chú bộ5 đề còn nhắc cờ boolean cũ về long→long. Chỉ rà văn bản, không biên dịch/chạy chương trình.
 
 Sửa theo lỗi IDE “Job cannot be resolved to a type”: thêm project/source-root riêng cho tám file MVC08 và workspace VS Code tắt auto-build. Chặn id null/rỗng trước khi tra Map, bắt input n sai trong đoạn Servlet và chặn mở JSP thiếu state. Đồng bộ code giấy với source hiện tại. Không biên dịch/chạy Java, không nạp lại IDE để xác nhận marker đã hết.
+
+Trang MVC5 module mới: chỉ tạo/rà dữ liệu bài luyện, khung/đáp án và mã HTML/JS; không chạy Java/server/Tomcat hoặc mở trình duyệt kiểm thử giao diện. Điểm hoàn thành trên trang là tự đánh giá của người học.
