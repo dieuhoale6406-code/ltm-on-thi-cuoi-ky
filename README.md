@@ -1,5 +1,7 @@
 # Cẩm nang Lập trình mạng: ôn trong 1 ngày
 
+**Mới: [HTML đục lỗ từ dễ đến khó](duc-lo.html)** — 40 bài, 212 ô, 5 mức, phủ TCP/UDP, MVC, BO mở thread gửi TCP Worker, luồng xử lý, deployment và thiết kế module. Có chấm từng ô, gợi ý, đáp án và lưu tiến độ. [Cách sử dụng](HUONG_DAN_DUC_LO.md).
+
 **Bản đơn giản:** TCP/UDP xử lý trực tiếp trong main; nhiều client trong run; không cần solve/Chuoi/NgayThang. Xem [cách học](CACH_HOC_BAN_DON_GIAN.md).
 
 
