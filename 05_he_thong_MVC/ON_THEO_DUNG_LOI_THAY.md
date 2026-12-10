@@ -7,7 +7,7 @@
 1. 10 phút: nói được vì sao gọi solve đồng bộ có thể timeout, và vì sao chỉ tạo thread rồi join chưa giải quyết.
 2. 10 phút: vẽ luồng xử lý submit và lấy kết quả trong [ví dụ](08_mvc_tcp_worker/README.md).
 3. 20 phút: tự viết BO.submit mở thread và đoạn TCP gửi/nhận ngay trong run; không nhìn đáp án.
-4. 15 phút: viết lại đoạn TCP trong BO và WorkerServer, đúng thứ tự long/boolean/long.
+4. 15 phút: viết lại đoạn TCP trong BO và WorkerServer, đúng cặp writeLong/readLong ở cả hai chiều.
 5. 10 phút: vẽ Web Server ở máyA, worker ở máyB/C, cổng/IP và các thread nằm ở đâu.
 6. 10 phút: viết Controller submit/status; nhắc owner nếu đề có tài khoản.
 7. 10 phút: tự giải thích worker chết, timeout, jobId/kết quả và giới hạn tải.

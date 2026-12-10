@@ -1,5 +1,7 @@
 # MVC trong5 đề luyện: học một khung
 
+> **Nguồn:** Phần điền A/B/C và giao thức bám bộ 5 đề luyện bạn cung cấp; lời giải thích, cách ôn và đối chiếu dưới đây do tôi biên soạn. Đây không phải xác nhận đề thi thật. [Bảng nguồn](../NGUON_VA_PHAN_BO_SUNG.md).
+
 Đây là một giao thức minh họa khác demo số n trong08. Khi làm đề Word, bám UTF id/inputKey/resultKey đã cho. Không học thuộc cứng một kiểu read/write cho mọi bài TCP.
 
 ## Ba ô giống nhau trong cả5 đề

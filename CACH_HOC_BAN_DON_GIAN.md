@@ -1,5 +1,7 @@
 # Cách đọc bản đơn giản — bám thao tác trong main
 
+> **Tài liệu biên soạn:** Ví dụ, lịch học, câu luyện và đáp án ở đây do tôi tổng hợp/soạn để ôn; không phải nguyên văn đề thi hay thông báo thầy. [Nguồn và phần bổ sung](NGUON_VA_PHAN_BO_SUNG.md).
+
 **Quy ước gọn thống nhất:** dùng dis/dos; đọc rồi in/gửi một lần thì gộp trực tiếp, chỉ giữ biến để kiểm tra/tái sử dụng hoặc giữ đúng thứ tự xử lý. [Xem quy ước](QUY_UOC_CODE.md).
 
 

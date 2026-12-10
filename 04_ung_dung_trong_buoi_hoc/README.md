@@ -1,5 +1,7 @@
 # Ứng dụng trong buổi học — P2
 
+> **Nguồn và phạm vi:** Các chủ đề có trong tài liệu lớp; mọi source ở đây là bản tôi viết lại, không phải bản sao code thầy. Học bản ngắn trước GUI; xem từng bài để phân biệt protocol do bản ôn chọn. [Bảng nguồn toàn repo](../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Mở trước [bản ngắn cần thuộc](00_BAN_NGAN_CAN_THUOC.md).** Source caro và màn hình đã có, không chỉ là README. Caro có thêm [ClientGUI.java](01_caro_hai_nguoi_va_nguoi_xem/ClientGUI.java) để hiện bàn cờ; màn hình TCP/UDP đã có client JFrame.
 
 - [Caro: hai người và người xem](01_caro_hai_nguoi_va_nguoi_xem/README.md)

@@ -1,24 +1,11 @@
-# Trạng thái kiểm tra
+# Trạng thái xác minh source hiện tại
 
-Lần thống nhất dis/dos và gộp biến chuyển tiếp: chỉ rà source/tài liệu và dữ liệu bài luyện, không biên dịch Java hoặc chạy server.
+Lần rà toàn repo này chỉ đọc/sửa source và tài liệu theo yêu cầu của bạn. **Không biên dịch Java, không chạy chương trình Java, không mở web/GUI, không chạy server hoặc kiểm thử mạng.**
 
-Bản đơn giản hóa main/run được sửa theo yêu cầu mới: chỉ rà source/tài liệu; không biên dịch, không mở server, không chạy kiểm thử. Kết quả kiểm tra lịch sử bên dưới không phải xác nhận cho bản vừa sửa.
+Đã rà tham chiếu Markdown, đối chiếu các bản CODE_TAY được sửa với source và kiểm tra dữ liệu HTML đục lỗ còn 40 bài/212 ô. Các bài MVC đã đổi về cùng protocol long → long; không coi đây là xác nhận chương trình đã chạy đúng.
 
-Phần `05_he_thong_MVC/08_mvc_tcp_worker` được bổ sung sau đó theo yêu cầu học source: **không biên dịch, không chạy server, không chạy kiểm thử**. Các lệnh và đầu ra trong README là hướng dẫn/kết quả mong đợi.
+Code giấy Servlet là đoạn trích module với các giả định được ghi ngay phía trên; các source JDK HTTP, Servlet/JSP, GUI và toán nâng cao là tài liệu bổ trợ. Nhãn nguồn nằm ở từng bài và [bảng nguồn toàn repo](NGUON_VA_PHAN_BO_SUNG.md).
 
-Theo yêu cầu người học, đã dừng chạy thử/biên dịch và ưu tiên bàn giao source để học. Không cần chạy kiểm thử để sử dụng cẩm nang hoặc HTML.
+Một số phiên bản trước từng được biên dịch hoặc rà riêng; kết quả lịch sử đó không xác nhận cho source đã sửa lần này. Các dòng đầu ra trong hướng dẫn chạy là kết quả mong đợi, không phải kết quả chạy mới.
 
-Trước khi dừng, 27 nhóm source Java độc lập đã biên dịch được bằng chế độ Java17. Kiểm tra helper đã qua: ngày STRICT, số học đối chiếu vét cạn miền nhỏ, ghép frame đảo/trùng/thiếu, job owner/completion/giới hạn queue. Một số source bổ sung sau đó chưa được biên dịch lại.
-
-Chưa hoàn thành kiểm thử end-to-end mạng: môi trường chặn kết nối loopback với WinError10013. Chưa deploy Servlet/JSP, chưa kiểm tra chụp màn hình/GUI trực tiếp, chưa chạy kiểm tra tương tác HTML. Không coi đây là các phần đã chạy xác nhận.
-
-`tools/check.py` là script tùy chọn để tự kiểm tra sau nếu muốn, không cần dùng trong ngày ôn cuối. `tools/run.ps1` chỉ biên dịch/chạy bài được chọn; hướng dẫn ở README.md.
-
-
-Lần dọn cấu trúc: đã bỏ helper không còn được ví dụ sử dụng và các ca kiểm thử helper cũ; bài TCP04 giữ phiên đến QUIT. Chỉ rà tham chiếu/tài liệu, không biên dịch hoặc chạy server.
-
-
-Bài TCP05 đổi sang EOF; bản độ dài giữ riêng. Chưa biên dịch/chạy Java hoặc truyền file thực tế theo yêu cầu học source.
-
-
-Lần làm rõ socket/caro/màn hình/5 đề: đã rà source và nội dungWord/đáp án, bổ sung ClientGUI và ghi chú giao thức; chưa biên dịch/chạy Java hoặc GUI/server theo yêu cầu học source.
+`tools/run.ps1` và `tools/check.py` chỉ là công cụ tùy chọn nếu bạn muốn tự chạy về sau. Không cần dùng chúng để học source hay mở HTML offline.

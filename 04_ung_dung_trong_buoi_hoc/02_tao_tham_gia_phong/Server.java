@@ -1,3 +1,5 @@
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -23,8 +25,8 @@ class XuLy extends Thread {
     public void run() {
         DataOutputStream dos = null;
         try (s) {
-            dos = new DataOutputStream(s.getOutputStream());
             DataInputStream dis = new DataInputStream(s.getInputStream());
+            dos = new DataOutputStream(s.getOutputStream());
             s.setSoTimeout(10000);
             String[] first = dis.readUTF().split(" ");
             if (first.length != 2 || !first[1].matches("[a-zA-Z0-9]{1,20}")) return;

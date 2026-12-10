@@ -1,5 +1,7 @@
 # 06 — Chuyển TCP sang UDP: chỉ là bảng ôn, không phải bài mới
 
+> **Nguồn và phạm vi:** Bảng so sánh do tôi tổng hợp. Không có bộ code mới phải thuộc. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Nguồn:** bảng tôi biên soạn từ hai khung TCP/UDP. Không phải một đề riêng của thầy và không có thêm thuật toán phải thuộc.
 
 ## Nhớ 4 thay đổi chính

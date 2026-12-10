@@ -1,6 +1,7 @@
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class Server {
 
@@ -18,15 +19,14 @@ public class Server {
 class XuLy extends Thread {
     final Socket s;
     CaroRoom room;
-    boolean watch;
     XuLy(Socket s, CaroRoom room) { this.s = s; this.room = room; }
     public void run() {
         DataOutputStream dos = null;
         try (s) {
-            dos = new DataOutputStream(s.getOutputStream());
             DataInputStream dis = new DataInputStream(s.getInputStream());
+            dos = new DataOutputStream(s.getOutputStream());
 
-            room.join(dos, watch);
+            room.join(dos, false);
             while (true) {
                 String str = dis.readUTF();
                 if (str.equals("QUIT")) break;

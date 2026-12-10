@@ -1,7 +1,11 @@
 # Câu hệ thống MVC — chỉ học một mạch chính
 
+> **Nguồn và phạm vi:** Lý thuyết bám lời dặn bạn chép; source, n², giao thức và demo web do tôi biên soạn. Học một mạch bài 08. Bộ 5 đề có protocol id/inputKey khác, theo đúng đề khi làm. [Bảng nguồn toàn repo](../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Nếu đang làm bộ5 đề Word mới:** mở [MVC theo5 đề luyện](THEO_5_DE_LUYEN.md). Cả5 dùng chung A=start, B=readUTF, C=accept và một sơ đồ; chỉ tình huống xử lý biên thay đổi.
 
+
+**Phần do tôi bổ sung:** ví dụ n², Job trong RAM/UUID, parser HTTP, HTML, login demo, pool/queue và các giới hạn là lựa chọn minh họa. Chủ đề BO mở Thread gửi TCP tới Worker bám lời dặn bạn cung cấp; source không phải code thầy. [Xem nguồn toàn repo](../NGUON_VA_PHAN_BO_SUNG.md).
 
 **Bắt đầu ở [08_mvc_tcp_worker/CODE_GIAY.md](08_mvc_tcp_worker/CODE_GIAY.md).** Đây là phần chính cần tự viết lại trong phòng thi. Không cần đi tuần tự tất cả thư mục01–08.
 

@@ -1,7 +1,9 @@
 # UDP request/response — P1
 
+> **Nguồn và phạm vi:** Bản viết lại nhánh in hoa/phản hồi trong file buổi 9 được cung cấp. Học chính; UTF-8 và timeout 2s là lựa chọn của ví dụ. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 ## Luồng và điều cần hiểu
-Server reply về p.getAddress() và p.getPort(). Byte UTF-8 dùng data.length. Client connect UDP chỉ lọc peer; receive có timeout 2s. Mẫu không tự gửi lại.
+Server reply về p.getAddress() và p.getPort(). Byte UTF-8 dùng data.length. Client ghi địa chỉ/cổng Server trong DatagramPacket; receive có timeout 2s. Mẫu không tự gửi lại.
 
 ## Code và chạy
 [Server.java](Server.java), [Client.java](Client.java). Từ gốc repo, mở hai terminal:

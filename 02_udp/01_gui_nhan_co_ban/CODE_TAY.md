@@ -4,6 +4,8 @@ Server/Client dưới đây là code của chính bài này, không gọi solve/
 
 ## Server.java
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.net.*;
 public class Server {
     public static void main(String[] args) throws Exception {
@@ -20,6 +22,8 @@ public class Server {
 
 ## Client.java
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.net.*;
 public class Client {
     public static void main(String[] args) throws Exception {

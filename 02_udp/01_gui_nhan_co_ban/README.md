@@ -1,5 +1,7 @@
 # Một datagram một chiều — P1
 
+> **Nguồn và phạm vi:** Bản viết lại theo khung gửi/nhận ở file buổi 9 được cung cấp. Học chính. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 ## Luồng và điều cần hiểu
 Client không cần cổng cố định: hệ điều hành cấp port tạm. Server receive vào packet mới, decode đúng length. Không có ServerSocket, accept hay DataInputStream.
 

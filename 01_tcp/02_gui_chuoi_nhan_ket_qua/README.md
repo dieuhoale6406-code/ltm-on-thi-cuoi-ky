@@ -1,5 +1,7 @@
 # Request/response một lần — P1
 
+> **Nguồn và phạm vi:** Ví dụ in hoa tôi biên soạn từ khung TCP gửi/nhận. Học chính: readUTF → xử lý → writeUTF. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 ## Luồng và điều cần hiểu
 Client writeUTF → flush → readUTF. Server readUTF → xử lý ngay tại chỗ → writeUTF → flush. Hai đầu không cùng bắt đầu bằng read. Đổi đoạn xử lý nằm ngay sau readUTF khi chuyển sang ngày tháng hoặc kiểm tra số.
 

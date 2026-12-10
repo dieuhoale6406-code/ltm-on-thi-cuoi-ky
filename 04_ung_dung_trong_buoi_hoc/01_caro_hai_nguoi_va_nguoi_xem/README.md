@@ -1,5 +1,7 @@
 # Caro: hai người đánh, còn lại xem
 
+> **Nguồn và phạm vi:** Chủ đề Caro/người xem có trong buổi 5–6; source console/GUI, lệnh UTF ROLE/BOARD/MOVE và luật 5 quân ở đây do tôi viết lại. Học module kiểm tra nước đi và broadcast; không học thuộc toàn GUI. Protocol khác bộ 5 đề dùng hai int tọa độ. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Có giao diện:** chạy Server rồi2–3 cửa sổ [ClientGUI.java](ClientGUI.java), cổng4567. Client.java vẫn là bản console cũ. Mở [bản ngắn cần thuộc](../00_BAN_NGAN_CAN_THUOC.md) trước nếu muốn học nhanh phần mạng và luật đi.
 Mở server rồi ba client bằng tools/run.ps1. Hai client đầu nhận ROLE 1/2, client thứ ba ROLE 0. Nhập MOVE 0 0 ở X rồi MOVE 1 0 ở O. Thử xem gửi nước đi, đánh sai lượt, ngoài bàn, ô đã có quân: phải bị từ chối. Kết nối sau nhận BOARD snapshot trước khi nhận nước mới.
 

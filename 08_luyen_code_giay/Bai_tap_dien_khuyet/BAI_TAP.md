@@ -1,4 +1,7 @@
 # Điền khuyết (che đáp án)
+
+> **Tài liệu biên soạn:** Ví dụ, lịch học, câu luyện và đáp án ở đây do tôi tổng hợp/soạn để ôn; không phải nguyên văn đề thi hay thông báo thầy. [Nguồn và phần bổ sung](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 1. TCP server: `ServerSocket server=new ___(5000); Socket s=server.___();`.
 2. Gửi chuỗi: `out.___(text); out.___();` đọc bằng `in.___()`.
 3. Thread: `new Handler(s).___();`.

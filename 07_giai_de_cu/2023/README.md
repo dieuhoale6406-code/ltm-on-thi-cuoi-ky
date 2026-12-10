@@ -1,4 +1,7 @@
 # Đề 2023: số học và trao đổi nhiều lượt — P3
+
+> **Nguồn và phạm vi:** Lời giải tôi viết theo bài số học trong đề 2023; thuật toán và kiểm tra do tôi chọn. P3: không học thuộc ngày cuối. BAD_INPUT/NO_SOLUTION/SEARCH_TIMEOUT là mở rộng do tôi thêm, không phải protocol nguyên văn đề. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 Source Server/Client ở thư mục này. Client mặc định n=14; có thể truyền8 để quan sát trường hợp không có nghiệm. `n==1` là thông điệp kết thúc; hai phía giới hạn10 lượt. read timeout client1s; server dành khoảng800ms tìm ứng viên để còn thời gian I/O, nhưng không bảo đảm deadline cứng dưới mọi máy/tải.
 
 Đề đòi phi(n) giá trị m^1 mod n ... m^phi(n) mod n đôi một khác nhau. Không duyệt n tới10^9 hoặc dùng Math.pow(double) rồi modulo. Dùng phân tích thừa số, phi và BigInteger.modPow có sẵn, viết trực tiếp tại main/run.

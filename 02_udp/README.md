@@ -1,5 +1,7 @@
 # UDP — học phần nào trước, phần nào do tôi bổ sung?
 
+> **Nguồn và phạm vi:** Bản ôn do tôi biên soạn, đối chiếu khung buổi 9 và chia ảnh buổi 11. Ưu tiên 01–02; các biến thể không mặc định là phạm vi thi. [Bảng nguồn toàn repo](../NGUON_VA_PHAN_BO_SUNG.md).
+
 **01–02 là khung cần thuộc trước.** Các mục 03–06 là ví dụ/bảng ôn tôi biên soạn thêm, không phải bốn bài chép nguyên văn của thầy. Không có căn cứ để nói mọi phần mở rộng đều sẽ ra thi.
 
 | Mục | Học gì? | Đối chiếu nguồn | Ưu tiên trong 1 ngày |

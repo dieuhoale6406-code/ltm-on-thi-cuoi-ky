@@ -1,4 +1,7 @@
 # Màn hình TCP — code gửi/nhận ngay trong main/run
+
+> **Nguồn và phạm vi:** Chủ đề chụp/cache ảnh từ buổi 7–8; handshake/blacklist theo dạng đề 12/2024 và 12/2025. Source viết lại; framing length+JPEG, khoảng chụp 100ms, giới hạn byte và Swing là lựa chọn triển khai. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 Server.java có ba phần trong cùng file: main accept và kiểm tra blacklist; ChupManHinh.run chụp/nén JPEG dùng chung; XuLy.run nhận handshake/lệnh và gửi length+byte. Không gọi ScreenFrames hoặc hàm serve.
 
 Giao thức: “Please livestream”→“OK”; “Get Video”→int length+byte[] JPEG. Sai handshake trảDENY. Blacklist chặn hai IP ví dụ. read timeout10s; client rời đi thì handler đóng socket.

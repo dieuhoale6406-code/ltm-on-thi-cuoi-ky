@@ -1,9 +1,12 @@
-# Bản đơn giản theo cách viết của lớp
-TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main + XuLyWorker.run, không có handle/serve riêng. TCPWorkerClient.java chỉ là chương trình main tham khảo, BO không gọi lớp này. Model.solve giữ vì đề đang hỏi hàm nghiệp vụ lớn trong Model.
+# MVC–BO–Thread–TCP Worker: bản ôn do tôi biên soạn
+
+> **Nguồn và phạm vi:** Bám hai lời dặn MVC–BO mở Thread–TCP Worker bạn cung cấp; toàn bộ source và bài n² do tôi biên soạn. Học chính: CODE_GIAY. UUID, RAM, giới hạn4/100, chọn worker luân phiên, JDK HTTP và HTML do tôi thêm; không phải yêu cầu mặc định. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
+TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main + Thread.run, không có handle/serve riêng. TCPWorkerClient.java chỉ là chương trình main tham khảo, BO không gọi lớp này. Model.solve giữ vì đề đang hỏi hàm nghiệp vụ lớn trong Model.
 
 # Ví dụ đầy đủ: MVC → BO mở thread → TCP Worker
 
-**Đây là ví dụ nên ưu tiên cho hai lời dặn của thầy.** Chỉ học một bài toán: nhận số n, giả lập xử lý lớn rồi trả n². Giữ nguyên kiến trúc khi thay n² bằng chuyển video, kiểm tra đạo văn hoặc giải bài toán lớn.
+**Bám hai lời dặn bạn cung cấp; source không phải nguyên văn của thầy.** Chỉ học một bài toán: nhận số n, giả lập xử lý lớn rồi trả n². Giữ nguyên kiến trúc khi thay n² bằng chuyển video, kiểm tra đạo văn hoặc giải bài toán lớn.
 
 Không cần biên dịch/chạy để học. Ví dụ này được bổ sung theo yêu cầu đọc source, **chưa chạy kiểm thử**. Chỉ dẫn chạy ở cuối nếu bạn muốn tự thực hiện.
 
@@ -20,10 +23,12 @@ Không cần biên dịch/chạy để học. Ví dụ này được bổ sung t
 
 **Đừng ôn cả hai cách như hai hệ thống rời nhau.** Thread nền là bước tách khỏi request; TCP là bước chuyển công việc sang máy khác. Có thể kết hợp cả hai.
 
-## 2. Thứ tự đọc source — khoảng 35 phút
+## 2. Thứ tự đọc source — học bản giấy trước
+
+Mở [CODE_GIAY.md](CODE_GIAY.md) trước; phần dưới là source đầy đủ và tùy chọn web. Không cần đọc hết parser/HTML.
 
 1. [Model.java](Model.java): nghiệp vụ giả lập tốn3s. Đọc trong1 phút.
-2. [WorkerServer.java](WorkerServer.java): nhận long n → solve → gửi boolean thành công + long kết quả. Khoảng5 phút.
+2. [WorkerServer.java](WorkerServer.java): nhận long n → solve → gửi long kết quả. Khoảng5 phút.
 3. [TCPWorkerClient.java](TCPWorkerClient.java): ví dụ TCP riêng, toàn bộ trong main. Đoạn tương tự đã viết trực tiếp trong thread của BO, không có hàm solve bọc kết nối. Khoảng5 phút.
 4. [BO.java](BO.java): tạo job, chọn worker, start thread nền, trả job ngay. **Phần quan trọng nhất**, khoảng10 phút.
 5. [Controller.java](Controller.java): POST gọi BO; GET chỉ hỏi trạng thái. Khoảng5 phút.
@@ -51,7 +56,7 @@ sequenceDiagram
     W->>M: solve(12)
     Note over M: Xử lý lớn; demo chờ3 giây
     M-->>W: 144
-    W-->>T: boolean true + long144
+    W-->>T: long144
     T->>B: result=144, rồi state=DONE
     U->>C: GET /?id=jobId
     C->>B: find(jobId)
@@ -131,17 +136,18 @@ Một job dùng một kết nối, không cần gửi jobId sang worker vì BO �
 | Chiều | Dữ liệu |
 |---|---|
 | BO → Worker | writeLong(n), flush |
-| Worker → BO, thành công | writeBoolean(true), writeLong(result), flush |
-| Worker → BO, lỗi nghiệp vụ | writeBoolean(false), writeUTF(error), flush |
+| Worker → BO | writeLong(result), flush |
+| Worker lỗi | Đóng kết nối; BO bắt lỗi khi đọc và ghi FAILED |
 
 Không đọc result bằng readUTF nếu worker ghi long. close sau một job. Nếu cần nhiều job trên một kết nối hoặc phản hồi không theo thứ tự thì bổ sung requestId và framing.
 
-## 9. Những giới hạn cần hiểu khi giải thích
+## 9. Phần tự bổ sung và giới hạn — không mặc định là yêu cầu đề
 
 - Demo giải bài toán một người dùng; chưa có đăng nhập/owner. Nếu đề yêu cầu kết quả cá nhân, thêm owner lấy từ session và find(id,owner); không lấy owner từ form. Bản Servlet có session trong [phần trước](../web-servlet/README.md).
+- Bài n², mã UUID, giao diện HTML, HTTP server JDK, chọn worker luân phiên và các con số giới hạn đều do tôi chọn để minh họa. Không cần thuộc chúng nếu đề cho sẵn module tương ứng.
 - BO giữ tối đa100 job trong RAM, tối đa4 việc đang chạy. Không có queue ở bản này: hết chỗ báo503. Nếu đề hỏi hàng đợi, thay cách tạo thread bằng pool có bounded queue như [JobService](../03_hang_doi_worker_jobId/JobService.java), còn thân công việc vẫn chứa đoạn TCP gửi/nhận trực tiếp.
 - Worker được chọn mà không kết nối được/không trả kết quả đúng hạn →FAILED. Không tự chuyển sang worker khác vì timeout không chứng minh việc chưa được thực hiện; với thao tác ghi dữ liệu, retry cần requestId/idempotency.
-- TCP client đọc timeout10s phù hợp demo solve3s. Nếu giả lập3 phút, sửa Model.sleep và tăng read timeout, ví dụ240000ms. Việc này dành cho **kết nối BO–worker**, không bắt request browser chờ3 phút.
+- TCP client đọc timeout240000ms (4 phút); Model demo sleep3s, có thể thay thành khoảng3 phút để minh họa. Việc này dành cho **kết nối BO–worker**, không bắt request browser chờ3 phút.
 - setSoTimeout áp dụng mỗi lần đọc socket; không tự hủy Model.solve. Worker có thể vẫn chạy nếu BO đã timeout. Chưa có cancel hay deadline xuyên toàn hệ thống.
 - Thread/worker không làm thuật toán nặng tự nhanh lên. Chuyển sang máy khác giúp phân tải; tổng tài nguyên và thuật toán vẫn quyết định thời gian xử lý.
 - Kho job mất khi WebMain tắt. Muốn sống qua restart cần DB/kho bền vững và cơ chế nhận lại việc; đề không hỏi thì không cần triển khai thêm.

@@ -1,5 +1,7 @@
 # Phần06: cách làm câu “thiết kế ↔ code một module”
 
+> **Nguồn và phạm vi:** Dạng thiết kế ↔ code có trong lời dặn; các ví dụ chuyển file, upload, đặt hàng và checklist do tôi tự chọn. Học cách chia module; không coi upload/đặt hàng là đề thầy đã xác nhận. [Bảng nguồn toàn repo](../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Đây là kiểu ra đề, không phải công nghệ mới.** Vẫn dùng TCP/UDP/MVC từ01,02,05. Đọc trước [một ví dụ qua hai kiểu đề](VI_DU_HAI_KIEU_DE.md).
 
 ## A. Cho yêu cầu/thiết kế → yêu cầu code một module

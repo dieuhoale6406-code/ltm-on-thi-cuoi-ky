@@ -1,18 +1,18 @@
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
 
-// Chương trình riêng để đọc đoạn TCP đơn giản. BO đã viết đoạn này trực tiếp.
+// Chỉ đọc nếu muốn tách riêng đoạn TCP để học; BO không gọi chương trình này.
 public class TCPWorkerClient {
     public static void main(String[] args) throws Exception {
-        try (Socket s = new Socket()) {
-            s.connect(new InetSocketAddress("localhost", 6001), 3000);
-            s.setSoTimeout(10000);
+        try (Socket s = new Socket("localhost", 6001)) {
+            s.setSoTimeout(240000);
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
             dos.writeLong(12);
             dos.flush();
-            if (dis.readBoolean()) System.out.println(dis.readLong());
-            else System.out.println(dis.readUTF());
+            System.out.println(dis.readLong());
         }
     }
 }

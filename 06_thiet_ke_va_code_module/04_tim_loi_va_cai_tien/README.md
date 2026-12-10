@@ -1,4 +1,7 @@
 # Tìm lỗi và cải tiến
+
+> **Nguồn và phạm vi:** Dạng thiết kế ↔ code có trong lời dặn; các ví dụ chuyển file, upload, đặt hàng và checklist do tôi tự chọn. Học cách chia module; không coi upload/đặt hàng là đề thầy đã xác nhận. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 | Dấu hiệu | Hậu quả | Sửa |
 |---|---|---|
 | cả hai phía read trước | chờ nhau | xác định phía gửi trước |

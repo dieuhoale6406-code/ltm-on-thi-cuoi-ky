@@ -1,5 +1,9 @@
 # Cẩm nang Lập trình mạng: ôn trong 1 ngày
 
+> **Nguồn và phạm vi:** Tài liệu và công cụ ôn tập do tôi biên soạn. Không phải nguồn nguyên văn của thầy; lịch học và ưu tiên là đề xuất của tôi. [Bảng nguồn toàn repo](NGUON_VA_PHAN_BO_SUNG.md).
+
+**Đã rà nguồn toàn repo:** [phần nào do tôi thêm, phần nào bám tài liệu](NGUON_VA_PHAN_BO_SUNG.md). **MVC học một mạch:** [code giấy đồng bộ với source](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), giao thức long → long.
+
 **UDP đã rút gọn:** [nguồn từng mục và thứ tự học](02_udp/README.md). Mục 03–06 là bài/bảng ôn biên soạn thêm; ưu tiên thuộc 01–02 trước.
 
 **Bổ sung theo5 đề luyện:** [đánh giá và thứ tự học](07_giai_de_cu/DANH_GIA_5_DE_LUYEN_MOI.md) · [caro/màn hình: bản ngắn cần thuộc](04_ung_dung_trong_buoi_hoc/00_BAN_NGAN_CAN_THUOC.md) · [TCP khác UDP ở đâu?](02_udp/TCP_VA_UDP_KHAC_NHAU.md).

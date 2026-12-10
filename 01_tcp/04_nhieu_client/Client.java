@@ -1,3 +1,5 @@
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
 import java.util.Scanner;
@@ -7,8 +9,6 @@ public class Client {
         try (Socket s = new Socket("localhost", 5000)) {
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            // dos.writeUTF(args.length == 0 ? "nhieu client" : args[0]);
-            // dos.flush();
             Scanner keyboard = new Scanner(System.in);
             while (keyboard.hasNextLine()) {
                 String text = keyboard.nextLine();

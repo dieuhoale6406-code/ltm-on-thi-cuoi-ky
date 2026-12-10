@@ -1,5 +1,7 @@
 # 05 — Chia một ảnh thành nhiều gói, rồi ghép lại
 
+> **Nguồn và phạm vi:** Ý tưởng chia ảnh có trong buổi 11; demo một frame và header 20 byte do tôi chọn. Khi ôn ảnh UDP; khác header 16 byte trong đề luyện 02. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Nguồn:** ý tưởng chia ảnh có trong code buổi 11 bạn cung cấp. Hai file ở đây là bản tôi biên soạn để tách phần UDP khỏi Robot/Swing. Header 20 byte là lựa chọn của bản này, **không phải định dạng chép từ code thầy**.
 
 ## Có cần học ngay không?

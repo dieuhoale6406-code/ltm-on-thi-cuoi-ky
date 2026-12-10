@@ -3,8 +3,9 @@
 Học hai phía cùng một vòng đọc/ghi byte. Không write(-1), không gửi độ dài trong bản này. try(...) tự đóng file/socket và flush BufferedOutputStream. args chỉ để đổi đường dẫn; khi viết giấy có thể dùng chuỗi đường dẫn cố định.
 
 ## Server.java
-
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
 
@@ -30,8 +31,9 @@ public class Server {
 ```
 
 ## Client.java
-
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
 

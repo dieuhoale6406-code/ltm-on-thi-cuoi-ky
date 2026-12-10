@@ -3,8 +3,9 @@
 Đây là ví dụ biên soạn của tôi. Đọc README của bài để biết nguồn, trọng tâm và giả định. Không có bản code khác để học thêm.
 
 ## Server.java
-
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.net.*;
 import java.nio.*;
 public class Server {
@@ -34,8 +35,9 @@ public class Server {
 ```
 
 ## Client.java
-
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.net.*;
 import java.nio.*;
 public class Client {

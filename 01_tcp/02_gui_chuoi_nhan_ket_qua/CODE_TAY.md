@@ -4,21 +4,20 @@ Server/Client dưới đây là code của chính bài này, không gọi solve/
 
 ## Server.java
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
-
 public class Server {
     public static void main(String[] args) throws Exception {
-        ServerSocket server = new ServerSocket(5000);
-        while (true) {
-            try (Socket s = server.accept()) {
-                DataInputStream dis = new DataInputStream(s.getInputStream());
-                DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-
-                dos.writeUTF(dis.readUTF().toUpperCase()); // Nhận chuỗi, Xử lý và Gửi kết quả.
-                dos.flush();
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
+        try (ServerSocket server = new ServerSocket(5000)) {
+            while (true) {
+                try (Socket s = server.accept()) {
+                    DataInputStream dis = new DataInputStream(s.getInputStream());
+                    DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                    dos.writeUTF(dis.readUTF().toUpperCase());
+                    dos.flush();
+                } catch (IOException e) { System.out.println(e); }
             }
         }
     }
@@ -27,6 +26,8 @@ public class Server {
 
 ## Client.java
 ```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
 import java.net.*;
 public class Client {

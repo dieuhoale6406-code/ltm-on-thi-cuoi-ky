@@ -35,7 +35,7 @@ Các biến cần giữ: độ dài ảnh để kiểm tra/cấp buffer; n byte 
 ## 4. Thread và MVC
 Thread chỉ tạo rồi start thì viết `new Thread() { public void run() { /* xử lý */ } }.start();`. Thread còn setDaemon/join hoặc dùng lại mới giữ biến.
 
-Trong Worker: nhận số chỉ dùng để solve thì `long answer = Model.solve(dis.readLong());`. Giữ answer để solve hoàn tất trước khi gửi cờ true; không gửi true trước rồi mới gọi solve trong writeLong.
+Trong Worker của bài MVC hiện tại: `dos.writeLong(Model.solve(dis.readLong())); dos.flush();`. Hai phía cùng dùng long → long. Chỉ giữ biến result nếu cần kiểm tra hoặc dùng nhiều lần; không còn cờ boolean tự bổ sung ở bản trước.
 
 MVC vẫn giữ Controller/BO/Model và dữ liệu Job. Code ngắn không có nghĩa dồn hết mô hình vào main. Nhiều client vẫn xử lý trong run. Không ghép nhiều câu lệnh vào một dòng chỉ để giảm số dòng; ưu tiên cùng khung và ít biến thừa.
 

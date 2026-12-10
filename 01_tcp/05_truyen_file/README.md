@@ -1,5 +1,7 @@
 # Truyền một file rồi đóng kết nối — bản chính, dễ viết tay
 
+> **Nguồn và phạm vi:** Bản viết lại gần vòng lặp truyền file buổi 4 và ví dụ bạn gửi. Học bản EOF; đường dẫn/args và try tự đóng do bản ôn chọn. Không gửi byte -1. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Học bản này trước.** Gửi từng byte qua BufferedInputStream/BufferedOutputStream, client đọc đến EOF. Không cần Path, Files, writeLong hay biến remaining khi chỉ gửi một file rồi đóng kết nối.
 
 ## Luồng

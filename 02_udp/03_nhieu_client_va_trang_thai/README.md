@@ -1,5 +1,7 @@
 # 03 — Một Server UDP phục vụ nhiều Client: bản đơn giản
 
+> **Nguồn và phạm vi:** Ví dụ nhiều Client/mỗi Client nhiều lượt do tôi thêm. Không cần Map hay Thread cho mỗi Client trong bài xử lý ngắn này. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Nguồn:** ví dụ tôi biên soạn từ khung gửi/nhận UDP. Không phải code chép nguyên văn của thầy. Bản trước tự thêm HELLO/QUIT, Map, hết hạn và giới hạn phiên; các chi tiết đó đã bỏ khỏi bản học nhanh.
 
 ## Chỉ cần hiểu điều gì?

@@ -1,4 +1,7 @@
 # Phòng chơi
+
+> **Nguồn và phạm vi:** Chủ đề phòng có trong buổi 6; CREATE/JOIN/WATCH, Map phòng và giới hạn 100 phòng là thiết kế minh họa của tôi. Chỉ ôn khi đề có phòng; không bắt buộc cho TCP cơ bản. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 Lệnh đầu: CREATE p1, JOIN p1 hoặc WATCH p1. Chạy client mặc định tạo p1; client khác truyền JOIN p1 hoặc WATCH p1. Ví dụ trong PowerShell trực tiếp sau biên dịch: `java -cp build/04_ung_dung_trong_buoi_hoc_02_tao_tham_gia_phong Client JOIN p1`.
 
 Map roomId → CaroRoom. `putIfAbsent` tránh tạo trùng. Mỗi phòng có board/turn/danh sách client riêng; khóa mỗi phòng để hai phòng không chặn nhau về nghiệp vụ. JOIN vào phòng đủ hai người trở thành người xem; WATCH luôn là người xem. Giới hạn 100 phòng, chưa tự xóa phòng trống; restart xóa RAM.

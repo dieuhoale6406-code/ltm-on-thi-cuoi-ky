@@ -1,5 +1,7 @@
 # DateTime: server gửi trước — P1
 
+> **Nguồn và phạm vi:** Bản viết lại theo ý tưởng DateTime trong code buổi 3 được cung cấp. Khung TCP cơ bản; cách đóng socket/cổng demo là lựa chọn biên soạn. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 ## Luồng và điều cần hiểu
 Server accept → gửi thời gian → đóng. Client kết nối → đọc → đóng. Không thêm một lệnh đọc request ở server vì client bài này không gửi request.
 

@@ -1,4 +1,7 @@
 # 8 bài tự viết
+
+> **Tài liệu biên soạn:** Ví dụ, lịch học, câu luyện và đáp án ở đây do tôi tổng hợp/soạn để ôn; không phải nguyên văn đề thi hay thông báo thầy. [Nguồn và phần bổ sung](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 1. 12 phút: TCP nhiều client, nhận chuỗi và đảo chuỗi; một request/connection.
 2. 10 phút: UDP trả ngày +7 nếu hợp lệ, sai trả ngày hệ thống.
 3. 12 phút: TCP nhiều lượt kiểm tra số nguyên tố, QUIT kết thúc.

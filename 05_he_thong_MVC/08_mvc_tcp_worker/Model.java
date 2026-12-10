@@ -1,3 +1,5 @@
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 // Nghiệp vụ lớn nằm ở Worker, không chạy trực tiếp trong Controller.
 public class Model {
     public static long solve(long n) throws InterruptedException {

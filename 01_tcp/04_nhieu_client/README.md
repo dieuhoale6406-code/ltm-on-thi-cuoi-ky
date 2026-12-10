@@ -1,5 +1,7 @@
 # Nhiều client giữ phiên cùng lúc — P1
 
+> **Nguồn và phạm vi:** Ví dụ Thread cho nhiều Client tôi biên soạn theo dạng bài nhiều Client. Học main accept và Handler.run; các log theo dõi là minh họa. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 ## Luồng và điều cần hiểu
 
 main của server luôn accept; mỗi kết nối tạo một Handler. Trong Handler.run có vòng lặp nhận → xử lý → trả lời. Client cũng có vòng lặp nhập → gửi → đọc, nên giữ kết nối đến QUIT hoặc khi bị đóng. Mỗi client có dis/dos riêng, không đặt stream của một client thành static.

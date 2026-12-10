@@ -1,15 +1,39 @@
-# Code giấy MVC — TCP nằm ngay trong thread BO
+# MVC–Worker: bản cần học để viết tay
 
-Các đoạn dưới là trích theo module, không phải các file độc lập. Source đầy đủ: BO.java, WorkerServer.java, Model.java, Job.java, Controller.java trong cùng thư mục.
+**Nguồn:** kiến trúc bám lời dặn của thầy bạn chép trong chat. Toàn bộ code dưới do tôi biên soạn, không phải source thầy. Bài tính n², Job trong RAM, các cổng và giới hạn số việc là lựa chọn minh họa của tôi.
 
-## 1. Controller (Servlet)
-Giả định bo tạo một lần trong init, input đã kiểm tra. Không đợi worker.
+**Học nhanh:** thuộc Controller ở mục 2, thân run của BO ở mục 3 và phần accept/run của Worker ở mục 5 trước. Job/Model chỉ cần hiểu dữ liệu và vai trò. Các giới hạn tải trong BO được ghi rõ là phần mở rộng.
+
+## 1. Nhớ luồng trước khi nhớ code
+
+```text
+Browser --HTTP--> Controller --> BO.submit(n)
+                                  | tạo Job + start Thread
+Browser <--202 + jobId-------------| trả ngay
+
+Thread BO --TCP: long n--> Worker --Model.solve--> long kết quả
+Thread BO lưu result, rồi state = DONE (lỗi thì FAILED)
+
+Browser --GET id--> Controller --> BO.find(id) --> trạng thái/kết quả
+```
+
+Không gọi solve, không chờ readLong, không join trong Controller. Chờ TCP nằm ở thread nền của BO. Worker là chương trình ServerSocket ở máy con, không phải tên khác của thread BO.
+
+## 2. Controller: đoạn trích Servlet
+
+Giả định BO đã khởi tạo **một lần**; n đã kiểm tra là số từ 0 đến 10^9; id khác null. Imports/lớp Servlet do đề cung cấp hoặc tự viết theo yêu cầu. Đây là đoạn trích module, không phải file Java độc lập.
+
 ```java
 protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-    Job job = bo.submit(Long.parseLong(req.getParameter("n")));
-    resp.setStatus(202);
-    resp.getWriter().print(job.id);
+    try {
+        Job job = bo.submit(Long.parseLong(req.getParameter("n")));
+        resp.setStatus(202);
+        resp.getWriter().print(job.id);
+    } catch (java.util.concurrent.RejectedExecutionException e) {
+        resp.sendError(503);
+    }
 }
+
 protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
     Job job = bo.find(req.getParameter("id"));
     if (job == null) { resp.sendError(404); return; }
@@ -18,68 +42,164 @@ protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IO
     if (state.equals("DONE") || state.equals("FAILED")) resp.getWriter().print(job.result);
 }
 ```
-Nếu đề yêu cầu đăng nhập, lấy owner từ session và kiểm tra find(id,owner). Đầu vào sai trả400; quá tải trả503. Những nhánh này có trong bản tham khảo đầy đủ tương ứng, không coi đoạn trích ngắn là toàn bộ xử lý lỗi.
 
-## 2. BO: tạo việc, mở thread, TCP gửi/nhận ngay trong run
-Giả định có `Map<String,Job> jobs = new ConcurrentHashMap<>();` và lớp Job như source. Đoạn giấy chọn một worker cố định; bản BO.java có luân phiên và giới hạn4 việc.
+Chỉ cần thuộc: POST nộp việc và trả mã; GET chỉ đọc việc đã lưu. Nếu input chưa được kiểm tra thì phải kiểm tra/nhận lỗi và trả 400. Nếu đề có đăng nhập thì kiểm tra session và owner, không trả job của người khác.
+
+## 3. BO: 6 bước cần nhớ
+
+1. Tạo Job và lưu vào jobs.
+2. Mở `new Thread() { public void run() { ... } }.start()`.
+3. Trong run: RUNNING → Socket → dis/dos → writeLong → flush → readLong.
+4. Lưu kết quả trước khi ghi DONE; lỗi thì FAILED.
+5. Ngoài thread: return job ngay.
+6. find(id) chỉ jobs.get(id), không chạy lại solve.
+
+Source BO đầy đủ được chép bên dưới, không có giao thức khác. Các dòng kiểm tra 100 job/4 việc, đếm running và chọn worker luân phiên là phần quản lý tải **tôi bổ sung**. Khi đề chỉ hỏi thân thread, viết phần run; không cần chép constructor/danh sách worker nếu đề đã cho sẵn.
+
 ```java
-public Job submit(long n) {
-    Job job = new Job(n, "192.168.1.20:6001");
-    jobs.put(job.id, job);
-    new Thread() {
-        public void run() {
-            job.state = "RUNNING";
-            try (Socket s = new Socket()) {
-                s.connect(new InetSocketAddress("192.168.1.20", 6001), 3000);
-                s.setSoTimeout(10000);
-                DataInputStream dis = new DataInputStream(s.getInputStream());
-                DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-                dos.writeLong(n);
-                dos.flush();
-                if (!dis.readBoolean()) throw new IOException(dis.readUTF());
-                job.result = Long.toString(dis.readLong());
-                job.state = "DONE";
-            } catch (Exception e) {
-                job.result = "Worker loi";
-                job.state = "FAILED";
-            }
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+public class BO {
+    private final Map<String, Job> jobs = new ConcurrentHashMap<>();
+    private final List<InetSocketAddress> workers;
+    private int nextWorker, running;
+
+    public BO(List<InetSocketAddress> workers) {
+        if (workers.isEmpty()) throw new IllegalArgumentException("Can it nhat mot worker");
+        this.workers = List.copyOf(workers);
+    }
+
+    public synchronized Job submit(long n) {
+        if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException("Sai input");
+        if (jobs.size() >= 100 || running >= 4) throw new RejectedExecutionException("BUSY");
+        InetSocketAddress worker = workers.get(nextWorker);
+        nextWorker = (nextWorker + 1) % workers.size();
+        Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
+        jobs.put(job.id, job);
+        running++;
+        try {
+            new Thread() {
+                public void run() {
+                    job.state = "RUNNING";
+                    try (Socket s = new Socket()) {
+                        s.connect(worker, 3000);
+                        s.setSoTimeout(240000); // Chờ đọc tối đa 4 phút; demo solve chỉ mất 3 giây.
+                        DataInputStream dis = new DataInputStream(s.getInputStream());
+                        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                        dos.writeLong(n);
+                        dos.flush();
+                        job.result = Long.toString(dis.readLong());
+                        job.state = "DONE";
+                    } catch (Exception e) {
+                        job.result = "Worker loi";
+                        job.state = "FAILED";
+                    } finally {
+                        synchronized (BO.this) { running--; }
+                    }
+                }
+            }.start();
+        } catch (RuntimeException e) {
+            jobs.remove(job.id);
+            running--;
+            throw e;
         }
-    }.start();
-    return job;
+        return job; // Không chờ thread nền, không join().
+    }
+
+    public Job find(String id) { return jobs.get(id); }
 }
 ```
-find(id) chỉ trả jobs.get(id). Tối đa4 việc và giới hạn kho kết quả được giữ trong BO.java; bản rút gọn này bỏ phần quản lý tải để tập trung luồng. Timeout10s cho demo3s; nếu solve3 phút, tăng timeout kết nối đọc BO–worker phù hợp. Request HTTP ban đầu vẫn trả sớm.
 
-## 3. Worker: main nhận kết nối, run nhận số/xử lý/trả lời
+## 4. Job: mỗi yêu cầu có mã và kết quả riêng
+
 ```java
-public static void main(String[] args) throws Exception {
-    ServerSocket server = new ServerSocket(6001);
-    while (true) {
-        Socket s = server.accept();
-        new XuLyWorker(s).start();
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
+import java.util.UUID;
+
+// Model dữ liệu: mỗi yêu cầu có trạng thái và kết quả riêng.
+public class Job {
+    public final String id = UUID.randomUUID().toString();
+    public final long input;
+    public final String worker;
+    public volatile String state = "PENDING";
+    public volatile String result = "";
+
+    public Job(long input, String worker) {
+        this.input = input;
+        this.worker = worker;
     }
 }
 ```
-Trong lớp XuLyWorker extends Thread:
+
+`volatile` giúp thread HTTP nhìn thấy trạng thái/kết quả được thread BO cập nhật. Không dùng một biến result chung cho mọi người. Giữ `String state = job.state` khi trả status để một phản hồi dùng một trạng thái đã đọc.
+
+## 5. Worker: khung TCP quen thuộc, một input/một output
+
 ```java
-final Socket s;
-XuLyWorker(Socket s) { this.s = s; }
-public void run() {
-    try (s) {
-        DataInputStream dis = new DataInputStream(s.getInputStream());
-        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-        long result = Model.solve(dis.readLong());
-        dos.writeBoolean(true);
-        dos.writeLong(result);
-        dos.flush();
-    } catch (Exception e) { System.out.println(e); }
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
+import java.io.*;
+import java.net.*;
+
+public class WorkerServer {
+    public static void main(String[] args) throws Exception {
+        int port = args.length == 0 ? 6001 : Integer.parseInt(args[0]);
+        try (ServerSocket server = new ServerSocket(port)) {
+            while (true) {
+                Socket s = server.accept();
+                new Thread() {
+                    public void run() {
+                        try (s) {
+                            s.setSoTimeout(10000); // Chờ nhận input, không giới hạn solve().
+                            DataInputStream dis = new DataInputStream(s.getInputStream());
+                            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                            dos.writeLong(Model.solve(dis.readLong()));
+                            dos.flush();
+                        } catch (Exception e) { System.out.println("Dong ket noi: " + e); }
+                    }
+                }.start();
+            }
+        }
+    }
 }
 ```
-Model.solve là hàm nghiệp vụ lớn mà đề mô tả, nên vẫn giữ ở Model. Với phép in hoa đơn giản của bài TCP/UDP, viết `str.toUpperCase()` ngay tại chỗ, không cần tạo hàm như vậy. Bản WorkerServer.java có nhánh false + thông báo lỗi nghiệp vụ; bản trích đóng socket khi lỗi, BO nhận EOF và báo FAILED.
 
-## 4. Nhớ đúng các vai trò
-- Browser là HTTP client. TCP client nằm ở thread nền BO.
-- Worker là TCP server riêng; có thể ở máy khác.
-- start() tạo thực thi mới; run() trực tiếp hoặc join() ngay sẽ không đạt mục tiêu phản hồi sớm.
-- Không dùng chung một biến result cho mọi yêu cầu: phải có jobId và state riêng.
-- Vẽ deployment: Browser —HTTP8080→ Web Server/BO —TCP6001→ Worker/Model.
+`dos.writeLong(Model.solve(dis.readLong()))` nhận n → solve → gửi kết quả. Bỏ boolean thành công và chuỗi lỗi của phiên bản trước để giao thức dễ thuộc. Nếu solve lỗi, Worker đóng socket; BO đọc EOF/lỗi hoặc timeout rồi ghi FAILED. Không có kết quả số giả để báo lỗi.
+
+## 6. Model: giữ hàm lớn vì đây là đối tượng đề hỏi
+
+```java
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
+// Nghiệp vụ lớn nằm ở Worker, không chạy trực tiếp trong Controller.
+public class Model {
+    public static long solve(long n) throws InterruptedException {
+        if (n < 0 || n > 1_000_000_000L) {
+            throw new IllegalArgumentException("n phai tu 0 den 10^9");
+        }
+        Thread.sleep(3000); // Giả lập việc lâu; demo 3s thay vì vài phút.
+        return n * n;       // Phép bình phương chỉ để kết quả dễ đối chiếu.
+    }
+}
+```
+
+Giữ Model.solve để thể hiện nghiệp vụ chạy ở Worker. Sleep 3 giây và n² chỉ là giả lập do tôi chọn, không phải thuật toán thầy yêu cầu. BO đọc tối đa 240000 ms = 4 phút, đủ cho ví dụ xử lý khoảng 3 phút; đây là timeout mỗi lần đọc, không tự hủy solve.
+
+## 7. Deployment cần vẽ
+
+```text
+Máy người dùng       Máy Web                       Máy con
+Browser --HTTP8080--> Controller + BO --TCP6001--> Worker + Model
+                     Job lưu tại Web
+                     Thread nền chờ TCP
+```
+
+Có Worker2 thì thêm nhánh TCP tới máy Worker2; mỗi job chọn một worker. Một job không tự bị chia đôi. Chạy hai worker cùng laptop chỉ mô phỏng hai tiến trình.
+
+**Không cần thuộc:** parser HTTP, HTML, WebMain, UUID và cấu hình pool. Nếu đề cho protocol `id + inputKey` như bộ 5 đề luyện thì theo đúng đề, xem [bảng đối chiếu](../THEO_5_DE_LUYEN.md); không trộn với long → long của bài minh họa này.

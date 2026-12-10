@@ -1,5 +1,7 @@
 # 04 — Quá thời gian thì thử gửi lại: đọc sau bài 02
 
+> **Nguồn và phạm vi:** Ví dụ thử gửi lại do tôi thêm, không phải yêu cầu chung của thầy. Bổ trợ: tối đa 3 lần gửi; không dùng UUID/cache. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 **Nguồn:** ví dụ tôi tự bổ sung để minh họa cách xử lý khả năng mất gói của UDP. UUID, requestId, cache và deadline lồng nhau trong bản trước là phần tôi thêm, không phải yêu cầu mặc định của thầy. Bản này đã bỏ các phần đó.
 
 ## Khung cần nhớ

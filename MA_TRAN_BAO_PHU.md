@@ -1,5 +1,7 @@
 # Ma trận bao phủ theo nguồn đã cung cấp
 
+> **Tài liệu biên soạn:** Ví dụ, lịch học, câu luyện và đáp án ở đây do tôi tổng hợp/soạn để ôn; không phải nguyên văn đề thi hay thông báo thầy. [Nguồn và phần bổ sung](NGUON_VA_PHAN_BO_SUNG.md).
+
 Cập nhật lời dặn bổ sung: **BO mở thread nền, TCP Client phân việc sang máy con Worker, vẽ luồng và deployment** → [MVC_TCP_Worker](05_he_thong_MVC/08_mvc_tcp_worker/README.md), source đầy đủ8 lớp và [code giấy](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), mứcP1.
 | Nội dung | Nguồn đối chiếu | Nơi học/source | Mức |
 |---|---|---|---|

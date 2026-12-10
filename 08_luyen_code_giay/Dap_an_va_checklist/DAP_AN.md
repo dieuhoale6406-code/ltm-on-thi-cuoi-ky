@@ -1,4 +1,7 @@
 # Đáp án và checklist
+
+> **Tài liệu biên soạn:** Ví dụ, lịch học, câu luyện và đáp án ở đây do tôi tổng hợp/soạn để ôn; không phải nguyên văn đề thi hay thông báo thầy. [Nguồn và phần bổ sung](../../NGUON_VA_PHAN_BO_SUNG.md).
+
 Điền khuyết:1 ServerSocket/accept;2 writeUTF/flush/readUTF;3 start;4 receive;5 getAddress/getPort;6 b.length;7 readFully;8 0/n;9 202/job.id/queue;10 owner/session;11 kiểm tra/cập nhật/counter++;12 packetId (trong frameId)/seen/deadline.
 
 Đề1 câu1: TCP04 + vòng lặp TCP03 + parse LocalDate/plusDays ngay trong run, catch input sai trảERROR, QUIT không response. ĐổiUDP theo bảng chuyển giao thức, thêm trạng thái khi cần. Tự chấm socket/handler1đ, protocol1đ, ngày hợp lệ1đ, loop/QUIT1đ, timeout/UDP1đ.

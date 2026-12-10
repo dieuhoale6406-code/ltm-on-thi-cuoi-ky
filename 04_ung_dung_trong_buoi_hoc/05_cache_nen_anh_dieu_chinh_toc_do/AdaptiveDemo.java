@@ -1,3 +1,5 @@
+// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
+// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 public class AdaptiveDemo {
     public static void main(String[] args) {
         byte[] anhLon = new byte[100000];
