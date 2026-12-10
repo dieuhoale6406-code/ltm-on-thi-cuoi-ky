@@ -20,4 +20,4 @@ UTF-8, độ dài, flush, close, khóa và điều kiện dừng vẫn giữ khi
 4. MVC08: BO.java và WorkerServer.java.
 5. Đề cũ theo dạng. Toán2023 P3 khó do yêu cầu toán của đề, không phải trọng tâm ngày cuối.
 
-Thư mục03 giữ các đoạn tham khảo cũ cho người muốn đọc thêm; không phải điều kiện để học/chạy bài TCP/UDP/đề cũ. Caro có CaroRoom.java ngay trong thư mục bài để giữ trạng thái/phối hợp khóa; không cần lớp kết nối CaroConnection bên ngoài. Màn hình cũng có code gửi/nhận/chụp ngay tại bài.
+Thư mục03 đã xóa vì không còn được bài học sử dụng. Các bài hiện tại tự chứa đoạn xử lý cần học. Caro có CaroRoom.java ngay trong thư mục bài để giữ trạng thái/phối hợp khóa; không cần lớp kết nối CaroConnection bên ngoài. Màn hình cũng có code gửi/nhận/chụp ngay tại bài.

@@ -10,7 +10,7 @@ Cập nhật lời dặn bổ sung: **BO mở thread nền, TCP Client phân vi�
 | Caro, spectator, phòng | Buổi5–6 | 04 ứng dụng01–02 |P2|
 | Chụp, nén, cache, client chậm | Buổi7–8 | 04 ứng dụng03/05 |P2|
 | UDP/tính chất | Buổi9 | UDP01–04 |P1|
-| Frame metadata, packetId/frameId | Sheet buổi11–12 | FramePackets; UDP05; ứng dụng04 |P2|
+| Frame metadata, packetId/frameId | Sheet buổi11–12 | Header/ghép gói trong UDP05; ứng dụng04 |P2|
 | Ngày+7, ngày nguyên tố | Đề2021/2022 | Giải đề2021/2022 |P2|
 | Modulo,10 lượt, phản hồi1s | Đề2023 | Giải đề2023 + helper |P3|
 | Xin phép livestream UDP | Đề05/2024 | Giải đề2024 |P2|

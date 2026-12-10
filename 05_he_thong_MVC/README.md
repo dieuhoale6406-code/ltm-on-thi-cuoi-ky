@@ -1,9 +1,35 @@
-# Hệ thống MVC và tác vụ lâu — P1
+# Câu hệ thống MVC — chỉ học một mạch chính
 
-**Cập nhật theo lời dặn “BO mở thread, TCP Client gửi sang máy con Worker”: đọc [Ôn theo đúng lời thầy](ON_THEO_DUNG_LOI_THAY.md) → [ví dụ đầy đủ MVC + TCP Worker](08_mvc_tcp_worker/README.md) → [bản code giấy](08_mvc_tcp_worker/CODE_GIAY.md).** Đây là nhánh ưu tiên cho câu hệ thống; các phần dưới bổ trợ queue, session và Servlet.
+**Bắt đầu ở [08_mvc_tcp_worker/CODE_GIAY.md](08_mvc_tcp_worker/CODE_GIAY.md).** Đây là phần chính cần tự viết lại trong phòng thi. Không cần đi tuần tự tất cả thư mục01–08.
 
-Học theo thứ tự 01 → 02 → 03 → 04 → 07; sau đó đọc session và đồng thời. [Demo Java thuần](03_hang_doi_worker_jobId/Demo.java) không cần cài server web. [HTTP demo](04_kiem_tra_tien_do_lay_ket_qua/Server.java) chạy JDK. [Servlet/JSP](web-servlet/README.md) là bản gắn vào môn học.
+## Học gì và code ở đâu?
 
-Luồng: Browser → Controller → Service/Model → Queue → Worker → lưu kết quả. Controller trả jobId sớm. Browser gửi request khác hỏi status/result, server kiểm tra chủ sở hữu. Model không nên ghi HTML; View không nên tự chạy công việc vài phút.
+| Thứ tự | Phải làm được | File cần mở |
+|---|---|---|
+| 1 | Giải thích request lâu giữ thread, có thể timeout; join ngay vẫn phải chờ | [Lý thuyết ngắn](02_request_xu_ly_lau_hien_tuong/README.md) |
+| 2 | Controller gọi submit, trả jobId; request mới hỏi status | [Code Servlet để viết giấy](08_mvc_tcp_worker/CODE_GIAY.md) |
+| 3 | BO tạo Job, mở thread, TCP gửi/nhận trong run, lưu DONE/FAILED | [BO.java](08_mvc_tcp_worker/BO.java) |
+| 4 | Worker nhận input, gọi Model.solve, trả kết quả TCP | [WorkerServer.java](08_mvc_tcp_worker/WorkerServer.java), [Model.java](08_mvc_tcp_worker/Model.java) |
+| 5 | Dữ liệu id/input/state/result riêng cho từng yêu cầu | [Job.java](08_mvc_tcp_worker/Job.java) |
+| 6 | Vẽ luồng và deployment: máy Web/Worker, HTTP/TCP, thread ở đâu | [Hai sơ đồ](08_mvc_tcp_worker/README.md) |
 
-**Phải giải thích được:** tách thread nhưng controller vẫn join/get chờ kết quả thì request vẫn có thể timeout. Servlet async giữ response mở cũng không bảo đảm thoát mọi timeout của proxy/client. Với công việc dài, trả mã công việc và tra cứu bằng request mới là mẫu chính ở đây.
+Luồng phải thuộc: **Browser → Controller → BO mở thread → TCP Worker → Model.solve → BO lưu result → request GET mới xem kết quả**.
+
+## Vì sao các phần khác chỉ có README?
+
+Đó là các mục giải thích khái niệm, không phải chương trình riêng cần học thêm. Source chính tập trung ở08. Không cần học nhiều hệ thống trùng ý tưởng.
+
+| Phần | Vai trò | Ưu tiên |
+|---|---|---|
+| 01,02 | MVC và hiện tượng request lâu | Đọc nhanh để trả lời lý thuyết |
+| 03,04 | Queue/worker cùng máy và polling HTTP | Bổ trợ nếu hỏi hàng đợi |
+| 05,06 | Session/owner và đồng thời | Đọc khi đề có user/quyền/dữ liệu chung |
+| 07 | Mẫu trả lời ngắn | Nhắc ý |
+| 08 | Source đầy đủ + code giấy + sơ đồ | **Học chính** |
+| web-servlet | Servlet/JSP để đối chiếu API | Không cần cài Tomcat trong ngày cuối |
+
+Không cần thuộc phần dựng HTML/View hoặc parser HTTP của demo JDK. Thi Servlet thì dùng doPost/doGet trong CODE_GIAY; BO/Worker giữ ý tưởng. Pool/DB là phần quản lý tải/lưu bền vững, không thay thế luồng cốt lõi.
+
+## Tự kiểm sau45–60 phút
+
+Che tài liệu: viết Controller submit, thân thread BO và Worker handler, rồi vẽ hai sơ đồ. Nói rõ vì sao trả sớm, TCP Client ở BO chứ không phải browser, worker lỗi chuyển FAILED, không tự retry vô hạn. Nếu còn60 phút nữa, đọc phần06 để luyện nhận ra thầy đang yêu cầu code module nào.

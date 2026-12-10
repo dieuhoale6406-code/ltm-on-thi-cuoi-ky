@@ -1,5 +1,8 @@
 # Giải các dạng đề đã cung cấp
 
+**Đọc trước: [Hình thức thi và ưu tiên cho code giấy](HINH_THUC_THI_VA_UU_TIEN.md).** Trong11 tệp được cung cấp, chưa xác nhận được đề thi giấy; không gán năm cũ là code giấy chỉ dựa trên chữ “tự luận”.
+
+
 - [2021](2021/README.md)
 - [2022](2022/README.md)
 - [2023](2023/README.md)

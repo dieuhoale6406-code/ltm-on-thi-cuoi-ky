@@ -3,6 +3,7 @@
 Server/Client dưới đây là code của chính bài này, không gọi solve/Chuoi/NgayThang. Bài đơn luồng ở main; bài nhiều client có Handler.run. Học từng phía, che source rồi viết lại. Giữ kiểu dữ liệu, thứ tự, độ dài và điều kiện dừng.
 
 ## Server.java
+
 ```java
 import java.io.*;
 import java.net.*;
@@ -11,6 +12,7 @@ public class Server {
         try (ServerSocket server = new ServerSocket(5000)) {
             while (true) {
                 Socket s = server.accept();
+                System.out.println("Client ket noi: " + s.getRemoteSocketAddress());
                 new Handler(s).start(); // start(), không gọi run() trực tiếp.
             }
         }
@@ -21,28 +23,42 @@ class Handler extends Thread {
     Handler(Socket s) { this.s = s; }
     public void run() {
         try (s) {
-            s.setSoTimeout(10000);
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            dos.writeUTF(dis.readUTF().toUpperCase());
-            dos.flush();
+            while (true) {
+                String request = dis.readUTF();
+                if (request.equals("QUIT")) break;
+                dos.writeUTF(request.toUpperCase());
+                dos.flush();
+            }
         } catch (IOException e) { System.out.println("Client rời đi: " + e.getMessage()); }
+        finally { System.out.println("Ket thuc handler: " + s.getRemoteSocketAddress()); }
     }
 }
 ```
 
 ## Client.java
+
 ```java
 import java.io.*;
 import java.net.*;
+import java.util.Scanner;
+
 public class Client {
     public static void main(String[] args) throws Exception {
         try (Socket s = new Socket("localhost", 5000)) {
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            dos.writeUTF(args.length == 0 ? "nhieu client" : args[0]);
-            dos.flush();
-            System.out.println(dis.readUTF());
+            // dos.writeUTF(args.length == 0 ? "nhieu client" : args[0]);
+            // dos.flush();
+            Scanner keyboard = new Scanner(System.in);
+            while (keyboard.hasNextLine()) {
+                String text = keyboard.nextLine();
+                dos.writeUTF(text);
+                dos.flush();
+                if (text.equals("QUIT")) break;
+                System.out.println(dis.readUTF());
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ public class Server {
         try (ServerSocket server = new ServerSocket(5000)) {
             while (true) {
                 Socket s = server.accept();
+                System.out.println("Client ket noi: " + s.getRemoteSocketAddress());
                 new Handler(s).start(); // start(), không gọi run() trực tiếp.
             }
         }
@@ -15,11 +16,15 @@ class Handler extends Thread {
     Handler(Socket s) { this.s = s; }
     public void run() {
         try (s) {
-            s.setSoTimeout(10000);
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            dos.writeUTF(dis.readUTF().toUpperCase());
-            dos.flush();
+            while (true) {
+                String request = dis.readUTF();
+                if (request.equals("QUIT")) break;
+                dos.writeUTF(request.toUpperCase());
+                dos.flush();
+            }
         } catch (IOException e) { System.out.println("Client rời đi: " + e.getMessage()); }
+        finally { System.out.println("Ket thuc handler: " + s.getRemoteSocketAddress()); }
     }
 }

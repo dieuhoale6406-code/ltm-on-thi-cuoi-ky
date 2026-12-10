@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess, socket, struct, time, contextlib, tempfile, urllib.request, hashlib, sys
 R=Path(__file__).resolve().parents[1]
 BUILD=R/'build'; BUILD.mkdir(exist_ok=True)
-COMMON=list((R/'03_ham_xu_ly_dung_chung').glob('*.java'))+[R/'05_he_thong_MVC/03_hang_doi_worker_jobId/JobService.java']
+COMMON=[R/'05_he_thong_MVC/03_hang_doi_worker_jobId/JobService.java']
 outputs={}
 def run(cmd,**kwargs):
     result=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=60,**kwargs)
@@ -62,31 +62,6 @@ import java.util.*;
 public class HelperChecks {
  static void check(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] a)throws Exception {
-  check(NgayThang.congBayNgay("25/11/2021").equals("02/12/2021"));
-  check(NgayThang.congBayNgay("25/02/2024").equals("03/03/2024"));
-  try { NgayThang.parse("31/02/2024");throw new AssertionError(); } catch(RuntimeException ok){}
-  check(NgayThang.ngayTuyetVoi("23/11/2027").equals("Day la 1 ngay tuyet voi"));
-  check(!SoNguyenTo.isPrime(1)&&SoNguyenTo.isPrime(2)&&!SoNguyenTo.isPrime(49));
-  check(UCLN.gcd(14,9)==1);
-  for(int n=2;n<=120;n++) {
-   boolean hasRoot=false;
-   for(int m=0;m<n;m++) {
-    Set<Long> seen=new HashSet<>();long v=1;boolean expected=true;
-    for(int i=0;i<SoNguyenTo.phi(n);i++){v=v*m%n;if(!seen.add(v)){expected=false;break;}}
-    check(LuyThuaModulo.valid(m,n)==expected);
-    hasRoot|=LuyThuaModulo.primitiveRoot(m,n);
-   }
-   check(hasRoot==LuyThuaModulo.coCanNguyenThuy(n));
-  }
-  check(LuyThuaModulo.valid(2,6));check(!LuyThuaModulo.valid(3,8));
-  byte[] data=new byte[3500];new Random(42).nextBytes(data);
-  List<byte[]> parts=FramePackets.split(1,data);Collections.reverse(parts);
-  FramePackets.Assembler assembler=new FramePackets.Assembler();byte[] result=null;
-  for(byte[] part:parts){byte[] value=assembler.accept(part,part.length);if(value!=null)result=value;check(assembler.accept(part,part.length)==null);}
-  check(Arrays.equals(data,result));check(assembler.accept(new byte[2],2)==null);
-  FramePackets.Assembler missing=new FramePackets.Assembler();
-  check(missing.accept(parts.get(0),parts.get(0).length)==null);
-  byte[] stale=FramePackets.split(0,data).get(0);check(assembler.accept(stale,stale.length)==null);
   try(JobService service=new JobService()) {
    JobService.Job job=service.submit("alice","abc");check(service.find(job.id,"bob")==null);
    long end=System.nanoTime()+5_000_000_000L;
@@ -95,7 +70,7 @@ public class HelperChecks {
    for(int i=0;i<12;i++)service.submit("alice","x");
    try {service.submit("alice","overflow");throw new AssertionError();}catch(java.util.concurrent.RejectedExecutionException expected){}
   }
-  System.out.println("PASS helpers: strict dates, arithmetic brute force, frame reorder/duplicate/missing, job ownership/completion/queue capacity");
+  System.out.println("PASS job ownership/completion/queue capacity");
  }
 }
 ''',encoding='utf-8')

@@ -13,3 +13,6 @@ Trước khi dừng, 27 nhóm source Java độc lập đã biên dịch đượ
 Chưa hoàn thành kiểm thử end-to-end mạng: môi trường chặn kết nối loopback với WinError10013. Chưa deploy Servlet/JSP, chưa kiểm tra chụp màn hình/GUI trực tiếp, chưa chạy kiểm tra tương tác HTML. Không coi đây là các phần đã chạy xác nhận.
 
 `tools/check.py` là script tùy chọn để tự kiểm tra sau nếu muốn, không cần dùng trong ngày ôn cuối. `tools/run.ps1` chỉ biên dịch/chạy bài được chọn; hướng dẫn ở README.md.
+
+
+Lần dọn cấu trúc: đã bỏ helper không còn được ví dụ sử dụng và các ca kiểm thử helper cũ; bài TCP04 giữ phiên đến QUIT. Chỉ rà tham chiếu/tài liệu, không biên dịch hoặc chạy server.

@@ -1,5 +1,8 @@
 # Cẩm nang Lập trình mạng: ôn trong 1 ngày
 
+**Tìm phần cần học:** [MVC: học file nào?](05_he_thong_MVC/README.md) · [Thiết kế↔code là gì?](06_thiet_ke_va_code_module/README.md) · [Đề cũ có phải thi giấy?](07_giai_de_cu/HINH_THUC_THI_VA_UU_TIEN.md).
+
+
 **Quy ước gọn thống nhất:** dùng dis/dos; đọc rồi in/gửi một lần thì gộp trực tiếp, chỉ giữ biến để kiểm tra/tái sử dụng hoặc giữ đúng thứ tự xử lý. [Xem quy ước](QUY_UOC_CODE.md).
 
 
@@ -46,7 +49,7 @@ java Server
 |---|---|
 | Học gấp | [Lộ trình](LO_TRINH_ON_TAP.md), [6 khung code](09_tra_cuu_nhanh/CAC_KHUNG_CODE_CAN_THUOC.md) |
 | TCP, UDP | [TCP](01_tcp/README.md), [UDP](02_udp/README.md) |
-| Hàm xử lý theo đề | [Hàm dùng chung](03_ham_xu_ly_dung_chung/README.md) |
+| Hàm xử lý theo đề | [Xử lý trực tiếp theo đề](07_giai_de_cu/README.md) |
 | Caro, chia sẻ màn hình | [Ứng dụng](04_ung_dung_trong_buoi_hoc/README.md) |
 | Câu hệ thống | [MVC và worker](05_he_thong_MVC/README.md) |
 | Đề cho thiết kế/code module | [Thiết kế ↔ code](06_thiet_ke_va_code_module/README.md) |
