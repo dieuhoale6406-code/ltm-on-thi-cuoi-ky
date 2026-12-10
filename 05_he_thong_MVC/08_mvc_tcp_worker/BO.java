@@ -1,3 +1,4 @@
+
 // NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
 // Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.io.*;
@@ -11,13 +12,16 @@ public class BO {
     private int nextWorker, running;
 
     public BO(List<InetSocketAddress> workers) {
-        if (workers.isEmpty()) throw new IllegalArgumentException("Can it nhat mot worker");
+        if (workers.isEmpty())
+            throw new IllegalArgumentException("Can it nhat mot worker");
         this.workers = List.copyOf(workers);
     }
 
     public synchronized Job submit(long n) {
-        if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException("Sai input");
-        if (jobs.size() >= 100 || running >= 4) throw new RejectedExecutionException("BUSY");
+        if (n < 0 || n > 1_000_000_000L)
+            throw new IllegalArgumentException("Sai input");
+        if (jobs.size() >= 100 || running >= 4)
+            throw new RejectedExecutionException("BUSY");
         InetSocketAddress worker = workers.get(nextWorker);
         nextWorker = (nextWorker + 1) % workers.size();
         Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
@@ -40,7 +44,9 @@ public class BO {
                         job.result = "Worker loi";
                         job.state = "FAILED";
                     } finally {
-                        synchronized (BO.this) { running--; }
+                        synchronized (BO.this) {
+                            running--;
+                        }
                     }
                 }
             }.start();
@@ -52,5 +58,9 @@ public class BO {
         return job; // Không chờ thread nền, không join().
     }
 
-    public Job find(String id) { return jobs.get(id); }
+    public Job find(String id) {
+        if (id == null || id.isEmpty())
+            return null;
+        return jobs.get(id);
+    }
 }

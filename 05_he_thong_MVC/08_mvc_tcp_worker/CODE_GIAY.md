@@ -4,6 +4,8 @@
 
 **Phạm vi áp dụng:** đây là một ví dụ MVC có tác vụ lâu, BO mở Thread gửi TCP tới Worker độc lập rồi View hỏi lại. Không phải mã dùng nguyên xi cho mọi đề. `long n`, `long result`, Map RAM, `/jobs`, tên trạng thái và các giới hạn là hợp đồng của ví dụ này; đề cho khác thì theo đề. Nếu chỉ thiếu một hàm, giữ chữ ký/các lớp đề cho, chỉ viết phần thiếu; không thay cả hệ thống bằng ví dụ n². [Cách nhận module và đổi theo đề](../../06_thiet_ke_va_code_module/VI_DU_HAI_KIEU_DE.md).
 
+**Trước khi chép code:** Job là lớp do ví dụ khai báo ở mục4 và trong [Job.java](Job.java), không có sẵn trong Java. Mỗi public class của source đầy đủ là một file riêng trong cùng project. Nếu IDE không nhận Job, mở [MVC-Worker.code-workspace](MVC-Worker.code-workspace); không tự thêm import Job từ thư viện Java. Các method Servlet/JSP dưới đây là đoạn trích học giấy, khác adapter JDK HTTP trong Controller.java.
+
 **Học nhanh:** thuộc Controller ở mục 2, thân run của BO ở mục 3 và phần accept/run của Worker ở mục 5 trước. Job/Model chỉ cần hiểu dữ liệu và vai trò. Các giới hạn tải trong BO được ghi rõ là phần mở rộng.
 
 ## 1. Nhớ luồng trước khi nhớ code
@@ -23,7 +25,7 @@ Không gọi solve, không chờ readLong, không join trong Controller. Chờ T
 
 ## 2. Controller: đoạn trích Servlet
 
-Giả định Servlet ánh xạ `/jobs`, BO đã khởi tạo **một lần**; n đã kiểm tra là số từ 0 đến 10^9; id khác null. Imports/lớp Servlet do đề cung cấp hoặc tự viết theo yêu cầu (`javax.servlet.*`, `javax.servlet.http.*`, `java.io.*`). Đây là đoạn trích module, không phải file Java độc lập. `trang_thai.jsp` bên dưới nằm ở thư mục gốc webapp.
+Giả định Servlet ánh xạ `/jobs`, BO đã khởi tạo **một lần**. BO kiểm tra n trong miền0..10^9; Controller bắt input sai và kiểm tra id trước khi tìm. Imports/lớp Servlet do đề cung cấp hoặc tự viết theo yêu cầu (`javax.servlet.*`, `javax.servlet.http.*`, `java.io.*`). Đây là đoạn trích module, không phải file Java độc lập. `trang_thai.jsp` bên dưới nằm ở thư mục gốc webapp.
 
 POST nộp việc **một lần**, rồi forward ngay sang View; forward chỉ dựng trang ngắn, không chờ solve. View chứa URL GET rõ ràng để lần tải sau chỉ hỏi kết quả, không gửi lại POST.
 
@@ -40,12 +42,16 @@ protected void doPost(HttpServletRequest req, HttpServletResponse resp)
         req.getRequestDispatcher("/trang_thai.jsp").forward(req, resp);
     } catch (java.util.concurrent.RejectedExecutionException e) {
         resp.sendError(503);
+    } catch (IllegalArgumentException e) {
+        resp.sendError(400);
     }
 }
 
 protected void doGet(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
-    Job job = bo.find(req.getParameter("id"));
+    String id = req.getParameter("id");
+    if (id == null || id.isEmpty()) { resp.sendError(400); return; }
+    Job job = bo.find(id);
     if (job == null) { resp.sendError(404); return; }
     String state = job.state;
     resp.setHeader("Cache-Control", "no-store");
@@ -64,6 +70,7 @@ Chỉ cần thuộc: POST nộp việc và trả mã; GET chỉ đọc việc đ
 <%@ page contentType="text/html; charset=UTF-8" %>
 <%
 String state = (String) request.getAttribute("state");
+if (state == null) { response.sendError(404); return; }
 %>
 <!doctype html>
 <html><head>
@@ -107,13 +114,16 @@ public class BO {
     private int nextWorker, running;
 
     public BO(List<InetSocketAddress> workers) {
-        if (workers.isEmpty()) throw new IllegalArgumentException("Can it nhat mot worker");
+        if (workers.isEmpty())
+            throw new IllegalArgumentException("Can it nhat mot worker");
         this.workers = List.copyOf(workers);
     }
 
     public synchronized Job submit(long n) {
-        if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException("Sai input");
-        if (jobs.size() >= 100 || running >= 4) throw new RejectedExecutionException("BUSY");
+        if (n < 0 || n > 1_000_000_000L)
+            throw new IllegalArgumentException("Sai input");
+        if (jobs.size() >= 100 || running >= 4)
+            throw new RejectedExecutionException("BUSY");
         InetSocketAddress worker = workers.get(nextWorker);
         nextWorker = (nextWorker + 1) % workers.size();
         Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
@@ -136,7 +146,9 @@ public class BO {
                         job.result = "Worker loi";
                         job.state = "FAILED";
                     } finally {
-                        synchronized (BO.this) { running--; }
+                        synchronized (BO.this) {
+                            running--;
+                        }
                     }
                 }
             }.start();
@@ -148,7 +160,11 @@ public class BO {
         return job; // Không chờ thread nền, không join().
     }
 
-    public Job find(String id) { return jobs.get(id); }
+    public Job find(String id) {
+        if (id == null || id.isEmpty())
+            return null;
+        return jobs.get(id);
+    }
 }
 ```
 

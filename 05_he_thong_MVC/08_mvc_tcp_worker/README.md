@@ -1,5 +1,15 @@
 # MVC–BO–Thread–TCP Worker: bản ôn do tôi biên soạn
 
+## Nếu IDE báo `Job cannot be resolved to a type`
+
+`Job` là lớp trong [Job.java](Job.java), không phải lớp có sẵn của Java. Tám file Java ở thư mục này phải được IDE nhận là **cùng một project/source folder**. Mục này đã có `.project`, `.classpath` và cấu hình mức Java17 riêng để nhận các lớp; không cần thêm `import java.util.Job` hoặc tự tạo lớp Job trùng.
+
+**VS Code:** mở [MVC-Worker.code-workspace](MVC-Worker.code-workspace) bằng File → Open Workspace from File. Workspace chỉ chứa mục08, bật source root đúng thư mục và đã tắt auto-build. Nếu IDE vẫn giữ marker cũ, dùng Developer: Reload Window để nạp lại project; không cần bấm Run/Build. Không sửa package hoặc đổi tên các lớp để chữa lỗi chưa nhận source path.
+
+**Eclipse:** import Existing Projects into Workspace, chọn thư mục08 này; dùng JDK17 trở lên. Nếu chỉ muốn đọc source, giữ Project → Build Automatically ở trạng thái tắt. Không import tất cả bài TCP/UDP trong repo thành một project duy nhất vì các bài cố ý có lớp trùng tên.
+
+Các file Java thực tế là demo **JDK HTTP**; đoạn Servlet/JSP trong CODE_GIAY là module để học viết giấy, không dán thay nguyên vào Controller implements HttpHandler khi chưa có project Servlet và thư viện tương ứng.
+
 > **Nguồn và phạm vi:** Bám hai lời dặn MVC–BO mở Thread–TCP Worker bạn cung cấp; toàn bộ source và bài n² do tôi biên soạn. Học chính: CODE_GIAY. UUID, RAM, giới hạn4/100, chọn worker luân phiên, JDK HTTP và HTML do tôi thêm; không phải yêu cầu mặc định. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
 
 TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main + Thread.run, không có handle/serve riêng. TCPWorkerClient.java chỉ là chương trình main tham khảo, BO không gọi lớp này. Model.solve giữ vì đề đang hỏi hàm nghiệp vụ lớn trong Model.

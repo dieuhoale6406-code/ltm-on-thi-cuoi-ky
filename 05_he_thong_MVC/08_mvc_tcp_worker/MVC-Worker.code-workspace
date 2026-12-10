@@ -1,0 +1,13 @@
+{
+    "folders": [
+        {
+            "name": "MVC TCP Worker",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "java.project.sourcePaths": ["."],
+        "java.project.outputPath": "build",
+        "java.autobuild.enabled": false
+    }
+}
