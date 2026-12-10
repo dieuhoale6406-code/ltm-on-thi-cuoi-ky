@@ -4,35 +4,38 @@ import java.util.*;
 public class CaroConnection {
     public static void client(String roomCommand) throws Exception {
         try (Socket s = new Socket("localhost", 4567)) {
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            if (roomCommand != null) { out.writeUTF(roomCommand); out.flush(); }
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            if (roomCommand != null) { dos.writeUTF(roomCommand);
+            dos.flush(); }
             Thread receiver = new Thread(() -> {
-                try { while (true) System.out.println(in.readUTF()); }
+                try { while (true) System.out.println(dis.readUTF()); }
                 catch (IOException e) { System.out.println("Kết thúc nhận"); }
             });
             receiver.setDaemon(true); receiver.start();
             System.out.println("Nhập: MOVE x y (0..14), hoặc QUIT");
             Scanner scan = new Scanner(System.in);
             while (scan.hasNextLine()) {
-                String cmd = scan.nextLine(); out.writeUTF(cmd); out.flush();
+                String cmd = scan.nextLine(); dos.writeUTF(cmd);
+                dos.flush();
                 if (cmd.equals("QUIT")) break;
             }
         }
     }
     public static void serve(Socket s, CaroRoom room, boolean watch) throws IOException {
-        DataOutputStream out = new DataOutputStream(s.getOutputStream());
-        DataInputStream in = new DataInputStream(s.getInputStream());
+        DataInputStream dis = new DataInputStream(s.getInputStream());
+        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
         try {
-            room.join(out, watch);
+            room.join(dos, watch);
             while (true) {
-                String cmd = in.readUTF();
+                String cmd = dis.readUTF();
                 if (cmd.equals("QUIT")) return;
                 String[] a = cmd.split(" ");
                 if (a.length != 3 || !a[0].equals("MOVE")) continue;
-                try { room.move(out, Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
-                catch (NumberFormatException e) { out.writeUTF("ERROR Toa do phai la so"); out.flush(); }
+                try { room.move(dos, Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
+                catch (NumberFormatException e) { dos.writeUTF("ERROR Toa do phai la so");
+                dos.flush(); }
             }
-        } finally { room.leave(out); }
+        } finally { room.leave(dos); }
     }
 }

@@ -7,9 +7,9 @@ public class Server {
             System.out.println("TCP 5000: chờ client");
             while (true) {
                 try (Socket s = server.accept()) {
-                    DataOutputStream out = new DataOutputStream(s.getOutputStream());
-                    out.writeUTF(LocalDateTime.now().toString());
-                    out.flush();
+                    DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                    dos.writeUTF(LocalDateTime.now().toString());
+                    dos.flush();
                 } catch (IOException e) { System.out.println(e.getMessage()); }
             }
         }

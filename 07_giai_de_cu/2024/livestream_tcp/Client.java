@@ -22,16 +22,18 @@ public class Client extends JFrame implements Runnable {
     public void run() {
         try (Socket s = new Socket("localhost", 5555)) {
             s.setSoTimeout(10000);
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            out.writeUTF("Please livestream"); out.flush();
-            if (!in.readUTF().equals("OK")) return;
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            dos.writeUTF("Please livestream");
+            dos.flush();
+            if (!dis.readUTF().equals("OK")) return;
             while (true) {
-                out.writeUTF("Get Video"); out.flush();
-                int len = in.readInt();
+                dos.writeUTF("Get Video");
+                dos.flush();
+                int len = dis.readInt();
                 if (len < 0 || len > 10_000_000) throw new IOException("Frame qua lon");
                 byte[] data = new byte[len];
-                in.readFully(data);
+                dis.readFully(data);
                 if (len > 0) {
                     image = ImageIO.read(new ByteArrayInputStream(data));
                     if (image == null) throw new IOException("Anh hong");

@@ -22,23 +22,24 @@ class XuLyWorker extends Thread {
     public void run() {
         try (Socket s = socket) {
             s.setSoTimeout(10000); // Đọc input; không giới hạn thời gian chạy Model.solve.
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            long input = in.readLong();
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
             long answer;
             try {
-                answer = Model.solve(input);
+                answer = Model.solve(dis.readLong());
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                out.writeBoolean(false); out.writeUTF("Worker bi dung"); out.flush();
+                dos.writeBoolean(false); dos.writeUTF("Worker bi dung");
+                dos.flush();
                 return;
             } catch (RuntimeException e) {
-                out.writeBoolean(false); out.writeUTF("Input khong hop le"); out.flush();
+                dos.writeBoolean(false); dos.writeUTF("Input khong hop le");
+                dos.flush();
                 return;
             }
-            out.writeBoolean(true);
-            out.writeLong(answer);
-            out.flush();
+            dos.writeBoolean(true);
+            dos.writeLong(answer);
+            dos.flush();
         } catch (IOException e) {
             System.err.println("Dong ket noi worker: " + e.getMessage());
         }

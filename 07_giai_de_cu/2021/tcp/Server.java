@@ -18,9 +18,9 @@ class Handler extends Thread {
     public void run() {
         try (Socket closeWhenDone = s) {
             s.setSoTimeout(10000);
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            String str = in.readUTF();
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            String str = dis.readUTF();
             String ketQua;
             DateTimeFormatter f = DateTimeFormatter
                     .ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
@@ -32,8 +32,8 @@ class Handler extends Thread {
             } catch (RuntimeException e) {
                 ketQua = LocalDate.now().format(f);
             }
-            out.writeUTF(ketQua);
-            out.flush();
+            dos.writeUTF(ketQua);
+            dos.flush();
         } catch (IOException e) { System.out.println("Client rời đi: " + e.getMessage()); }
     }
 }

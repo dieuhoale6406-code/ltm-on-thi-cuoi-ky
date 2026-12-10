@@ -6,14 +6,13 @@ public class Server {
             while (true) {
                 try (Socket s = server.accept()) {
                     s.setSoTimeout(10000);
-                    DataInputStream in = new DataInputStream(s.getInputStream());
-                    DataOutputStream out = new DataOutputStream(s.getOutputStream());
+                    DataInputStream dis = new DataInputStream(s.getInputStream());
+                    DataOutputStream dos = new DataOutputStream(s.getOutputStream());
                     while (true) {
-                        String request = in.readUTF();
+                        String request = dis.readUTF();
                         if (request.equals("QUIT")) break;
-                        String ketQua = request.toUpperCase();
-                        out.writeUTF(ketQua);
-                        out.flush();
+                        dos.writeUTF(request.toUpperCase());
+                        dos.flush();
                     }
                 } catch (IOException e) { System.out.println("Kết thúc phiên: " + e); }
             }

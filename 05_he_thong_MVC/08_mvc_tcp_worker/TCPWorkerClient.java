@@ -7,12 +7,12 @@ public class TCPWorkerClient {
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress("localhost", 6001), 3000);
             s.setSoTimeout(10000);
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            out.writeLong(12);
-            out.flush();
-            if (in.readBoolean()) System.out.println(in.readLong());
-            else System.out.println(in.readUTF());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            dos.writeLong(12);
+            dos.flush();
+            if (dis.readBoolean()) System.out.println(dis.readLong());
+            else System.out.println(dis.readUTF());
         }
     }
 }

@@ -21,23 +21,24 @@ class XuLy extends Thread {
     boolean watch;
     XuLy(Socket socket, CaroRoom room) { this.socket = socket; this.room = room; }
     public void run() {
-        DataOutputStream out = null;
+        DataOutputStream dos = null;
         try (Socket s = socket) {
-            out = new DataOutputStream(s.getOutputStream());
-            DataInputStream in = new DataInputStream(s.getInputStream());
+            dos = new DataOutputStream(s.getOutputStream());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
 
-            room.join(out, watch);
+            room.join(dos, watch);
             while (true) {
-                String str = in.readUTF();
+                String str = dis.readUTF();
                 if (str.equals("QUIT")) break;
                 String[] a = str.split(" ");
                 if (a.length != 3 || !a[0].equals("MOVE")) continue;
-                try { room.move(out, Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
+                try { room.move(dos, Integer.parseInt(a[1]), Integer.parseInt(a[2])); }
                 catch (NumberFormatException e) {
-                    synchronized (room) { out.writeUTF("ERROR Toa do phai la so"); out.flush(); }
+                    synchronized (room) { dos.writeUTF("ERROR Toa do phai la so");
+                    dos.flush(); }
                 }
             }
         } catch (IOException e) { System.out.println("Client roi di"); }
-        finally { if (room != null && out != null) room.leave(out); }
+        finally { if (room != null && dos != null) room.leave(dos); }
     }
 }

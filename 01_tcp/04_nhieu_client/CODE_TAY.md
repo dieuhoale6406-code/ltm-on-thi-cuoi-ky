@@ -22,12 +22,10 @@ class Handler extends Thread {
     public void run() {
         try (Socket closeWhenDone = s) {
             s.setSoTimeout(10000);
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            String str = in.readUTF();
-            String ketQua = str.toUpperCase();
-            out.writeUTF(ketQua);
-            out.flush();
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            dos.writeUTF(dis.readUTF().toUpperCase());
+            dos.flush();
         } catch (IOException e) { System.out.println("Client rời đi: " + e.getMessage()); }
     }
 }
@@ -40,9 +38,11 @@ import java.net.*;
 public class Client {
     public static void main(String[] args) throws Exception {
         try (Socket s = new Socket("localhost", 5000)) {
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            out.writeUTF(args.length == 0 ? "nhieu client" : args[0]); out.flush();
-            System.out.println(new DataInputStream(s.getInputStream()).readUTF());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            dos.writeUTF(args.length == 0 ? "nhieu client" : args[0]);
+            dos.flush();
+            System.out.println(dis.readUTF());
         }
     }
 }

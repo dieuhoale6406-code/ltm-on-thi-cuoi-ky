@@ -18,11 +18,12 @@ public class Client {
 
         try (Socket s = new Socket("localhost", 5000)) {
             s.setSoTimeout(1000);
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
             for (int attempt = 0; attempt < 10; attempt++) {
-                out.writeUTF(Long.toString(n)); out.flush();
-                String reply = in.readUTF();
+                dos.writeUTF(Long.toString(n));
+                dos.flush();
+                String reply = dis.readUTF();
                 if (!reply.matches("[0-9]+")) { System.out.println(reply); return; }
                 long m = Long.parseLong(reply) % n;
                 boolean valid;
@@ -73,7 +74,8 @@ public class Client {
                 }
                 if (valid) {
                     System.out.println("So " + m + " gui ve hop le");
-                    out.writeUTF("1"); out.flush(); return;
+                    dos.writeUTF("1");
+                    dos.flush(); return;
                 }
                 System.out.println("So " + m + " gui ve khong hop le");
             }

@@ -6,8 +6,8 @@ public class Client {
         BigInteger lo=BigInteger.ZERO, hi=BigInteger.valueOf(52).pow(30).subtract(BigInteger.ONE);
         try(Socket s=new Socket("localhost",5000)) {
             s.setSoTimeout(1000);
-            DataInputStream in=new DataInputStream(s.getInputStream());
-            DataOutputStream out=new DataOutputStream(s.getOutputStream());
+            DataInputStream dis=new DataInputStream(s.getInputStream());
+            DataOutputStream dos=new DataOutputStream(s.getOutputStream());
             while(lo.compareTo(hi)<=0) {
                 BigInteger mid=lo.add(hi).divide(BigInteger.valueOf(2));
                 String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -20,8 +20,9 @@ public class Client {
                 }
                 String guess=new String(chars);
                 System.out.println("Gợi ý/gửi: "+guess);
-                out.writeUTF(guess); out.flush();
-                String reply=in.readUTF();
+                dos.writeUTF(guess);
+                dos.flush();
+                String reply=dis.readUTF();
                 if(reply.equals("Chuc mung vi da doan dung")) { System.out.println(reply); return; }
                 if(reply.equals(">")) hi=mid.subtract(BigInteger.ONE);
                 else if(reply.equals("<")) lo=mid.add(BigInteger.ONE);

@@ -9,10 +9,12 @@ public class Server {
                 new Thread(() -> {
                     try (Socket s = socket) {
                         s.setSoTimeout(10000);
-                        String cmd = new DataInputStream(s.getInputStream()).readUTF();
+                        DataInputStream dis = new DataInputStream(s.getInputStream());
+                        String cmd = dis.readUTF(); // Giữ vì cần nhận trước khi sleep.
                         Thread.sleep(delay);
-                        DataOutputStream out = new DataOutputStream(s.getOutputStream());
-                        out.writeUTF(cmd.equals("HELLO") ? "OK" : "DENY"); out.flush();
+                        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                        dos.writeUTF(cmd.equals("HELLO") ? "OK" : "DENY");
+                        dos.flush();
                     } catch (Exception e) { System.out.println("Đã dọn kết nối: " + e); }
                 }).start();
             }

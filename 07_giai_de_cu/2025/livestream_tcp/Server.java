@@ -41,19 +41,21 @@ class XuLy extends Thread {
     public void run() {
         try (Socket s = socket) {
             s.setSoTimeout(10000);
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            if (!in.readUTF().equals("Please livestream")) {
-                out.writeUTF("DENY"); out.flush(); return;
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            if (!dis.readUTF().equals("Please livestream")) {
+                dos.writeUTF("DENY");
+                dos.flush(); return;
             }
-            out.writeUTF("OK"); out.flush();
+            dos.writeUTF("OK");
+            dos.flush();
             while (true) {
-                if (!in.readUTF().equals("Get Video")) break;
+                if (!dis.readUTF().equals("Get Video")) break;
                 byte[] anh = Server.anhMoi; // Giữ một tham chiếu cho cả length và payload.
                 if (anh == null) anh = new byte[0];
-                out.writeInt(anh.length);
-                out.write(anh);
-                out.flush();
+                dos.writeInt(anh.length);
+                dos.write(anh);
+                dos.flush();
             }
         } catch (IOException e) { System.out.println("Da dong client: " + e); }
     }

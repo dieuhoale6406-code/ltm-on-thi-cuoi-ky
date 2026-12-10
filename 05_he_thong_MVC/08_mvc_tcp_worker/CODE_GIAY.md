@@ -6,8 +6,7 @@ Các đoạn dưới là trích theo module, không phải các file độc lậ
 Giả định bo tạo một lần trong init, input đã kiểm tra. Không đợi worker.
 ```java
 protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-    long n = Long.parseLong(req.getParameter("n"));
-    Job job = bo.submit(n);
+    Job job = bo.submit(Long.parseLong(req.getParameter("n")));
     resp.setStatus(202);
     resp.getWriter().print(job.id);
 }
@@ -27,26 +26,25 @@ Giả định có `Map<String,Job> jobs = new ConcurrentHashMap<>();` và lớp 
 public Job submit(long n) {
     Job job = new Job(n, "192.168.1.20:6001");
     jobs.put(job.id, job);
-    Thread t = new Thread() {
+    new Thread() {
         public void run() {
             job.state = "RUNNING";
             try (Socket s = new Socket()) {
                 s.connect(new InetSocketAddress("192.168.1.20", 6001), 3000);
                 s.setSoTimeout(10000);
-                DataOutputStream out = new DataOutputStream(s.getOutputStream());
-                DataInputStream in = new DataInputStream(s.getInputStream());
-                out.writeLong(n);
-                out.flush();
-                if (!in.readBoolean()) throw new IOException(in.readUTF());
-                job.result = Long.toString(in.readLong());
+                DataInputStream dis = new DataInputStream(s.getInputStream());
+                DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                dos.writeLong(n);
+                dos.flush();
+                if (!dis.readBoolean()) throw new IOException(dis.readUTF());
+                job.result = Long.toString(dis.readLong());
                 job.state = "DONE";
             } catch (Exception e) {
                 job.result = "Worker loi";
                 job.state = "FAILED";
             }
         }
-    };
-    t.start();
+    }.start();
     return job;
 }
 ```
@@ -68,13 +66,12 @@ Socket socket;
 XuLyWorker(Socket socket) { this.socket = socket; }
 public void run() {
     try (Socket s = socket) {
-        DataInputStream in = new DataInputStream(s.getInputStream());
-        DataOutputStream out = new DataOutputStream(s.getOutputStream());
-        long n = in.readLong();
-        long result = Model.solve(n);
-        out.writeBoolean(true);
-        out.writeLong(result);
-        out.flush();
+        DataInputStream dis = new DataInputStream(s.getInputStream());
+        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+        long result = Model.solve(dis.readLong());
+        dos.writeBoolean(true);
+        dos.writeLong(result);
+        dos.flush();
     } catch (Exception e) { System.out.println(e); }
 }
 ```

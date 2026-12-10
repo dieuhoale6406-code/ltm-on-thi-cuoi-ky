@@ -38,3 +38,6 @@ Các mức đều mở sẵn. Thời gian ít thì học01–14 rồi18–21 và
 Phần điền, kết quả, trợ giúp đã xem và bài gần nhất được lưu bằng localStorage của trình duyệt. Dùng lại cùng trình duyệt/file để tiếp tục. Chế độ riêng tư, xóa dữ liệu trình duyệt hoặc chuyển đường dẫn có thể làm mất tiến độ; có nút xuất JSON để giữ bản sao, chưa có chức năng nhập lại JSON. Không có dữ liệu nào được gửi qua mạng.
 
 Code mẫu TCP/UDP xử lý ngay trong main/run, không yêu cầu học helper solve/Chuoi. MVC giữ Controller/BO/Model vì đề yêu cầu mô hình; đoạn TCP client hiện ngay trong thread BO. Hàm Model.solve là nghiệp vụ lớn thực sự. Các đoạn trích không phải lúc nào cũng là chương trình Java độc lập; mỗi bài ghi rõ giả định.
+
+
+Bản thống nhất cách viết dùng dis/dos và gộp giá trị chỉ chuyển tiếp. Bài09,10,18,27,34 đổi nghĩa một số ô, nên lần đầu mở bản mới chỉ lượt làm cũ của5 bài này được xóa; các bài khác giữ tiến độ. Lần mở sau giữ bình thường.

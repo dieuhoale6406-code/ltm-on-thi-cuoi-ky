@@ -5,7 +5,7 @@
 4. UDP: `DatagramPacket p=new DatagramPacket(new byte[2048],2048); socket.___(p);`.
 5. Response UDP dùng `p.___(),p.___()`.
 6. UTF-8: `byte[] b=text.getBytes(UTF_8); packet length=___`.
-7. TCP ảnh: `int n=in.readInt(); byte[] b=new byte[n]; in.___(b);`.
+7. TCP ảnh: `int n=dis.readInt(); byte[] b=new byte[n]; in.___(b);`.
 8. Stream file: `while((n=in.read(b))!=-1) out.write(b,___,___);`.
 9. Controller submit xong trả status___, body___; worker có___ để chờ việc.
 10. Xem job: kiểm tra job.___ bằng user từ___, không từ form.

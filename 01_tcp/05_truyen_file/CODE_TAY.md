@@ -14,16 +14,16 @@ public class Server {
         try (ServerSocket server = new ServerSocket(5000)) {
             while (true) {
                 try (Socket s = server.accept(); InputStream fileIn = Files.newInputStream(file)) {
-                    DataOutputStream out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream()));
+                    DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(s.getOutputStream()));
                     long remaining = Files.size(file);
-                    out.writeLong(remaining); // Giao thức: long độ dài + đúng số byte.
+                    dos.writeLong(remaining); // Giao thức: long độ dài + đúng số byte.
                     byte[] buffer = new byte[4096];
                     while (remaining > 0) {
                         int n = fileIn.read(buffer, 0, (int)Math.min(buffer.length, remaining));
                         if (n < 0) throw new EOFException("File bị thay đổi khi truyền");
-                        out.write(buffer, 0, n); remaining -= n;
+                        dos.write(buffer, 0, n); remaining -= n;
                     }
-                    out.flush();
+                    dos.flush();
                 } catch (IOException e) { System.out.println(e.getMessage()); }
             }
         }
@@ -41,12 +41,12 @@ public class Client {
         Path target = Path.of(args.length == 0 ? "received-file.bin" : args[0]);
         try (Socket s = new Socket("localhost", 5000);
              OutputStream fileOut = Files.newOutputStream(target)) {
-            DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream()));
-            long left = in.readLong();
+            DataInputStream dis = new DataInputStream(new BufferedInputStream(s.getInputStream()));
+            long left = dis.readLong();
             if (left < 0) throw new IOException("Độ dài không hợp lệ");
             byte[] buffer = new byte[4096];
             while (left > 0) {
-                int n = in.read(buffer, 0, (int)Math.min(left, buffer.length));
+                int n = dis.read(buffer, 0, (int)Math.min(left, buffer.length));
                 if (n == -1) throw new EOFException("Thiếu dữ liệu");
                 fileOut.write(buffer, 0, n); left -= n;
             }

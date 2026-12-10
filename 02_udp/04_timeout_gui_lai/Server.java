@@ -15,9 +15,7 @@ public class Server {
                 boolean fresh = !cache.containsKey(key);
                 if (fresh) {
                     if (cache.size() >= 1000) cache.remove(cache.keySet().iterator().next());
-                    String ketQua = parts[1].toUpperCase();
-                    byte[] data = (parts[0] + "|" + ketQua).getBytes("UTF-8");
-                    cache.put(key, data);
+                    cache.put(key, (parts[0] + "|" + parts[1].toUpperCase()).getBytes("UTF-8"));
                 }
                 if (fresh && dropFirst) continue; // Mô phỏng mất phản hồi lần đầu.
                 byte[] reply = cache.get(key);

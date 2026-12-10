@@ -1,5 +1,8 @@
 # Chạy nhanh — không cần build cả repo
 
+**Quy ước gọn thống nhất:** dùng dis/dos; đọc rồi in/gửi một lần thì gộp trực tiếp, chỉ giữ biến để kiểm tra/tái sử dụng hoặc giữ đúng thứ tự xử lý. [Xem quy ước](QUY_UOC_CODE.md).
+
+
 **Bản đơn giản:** TCP/UDP xử lý trực tiếp trong main; nhiều client trong run; không cần solve/Chuoi/NgayThang. Xem [cách học](CACH_HOC_BAN_DON_GIAN.md).
 
 

@@ -28,36 +28,32 @@ public class BO {
         jobs.put(job.id, job);
 
         running++;
-        Thread background = new Thread() {
-            public void run() {
-                job.state = "RUNNING";
-                try {
-                    long answer;
-                    // TCP Client nằm ngay trong thread của BO, không gọi hàm phụ.
-                    try (Socket socket = new Socket()) {
-                        socket.connect(worker, 3000);
-                        socket.setSoTimeout(10000);
-                        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-                        DataInputStream in = new DataInputStream(socket.getInputStream());
-                        out.writeLong(input);
-                        out.flush();
-                        if (!in.readBoolean()) throw new IOException(in.readUTF());
-                        answer = in.readLong();
-                    }
-                    job.result = Long.toString(answer); // Lưu kết quả trước khi báo DONE.
-                    job.state = "DONE";
-                } catch (Exception e) {
-                    job.result = "Khong nhan duoc ket qua tu worker";
-                    job.state = "FAILED";
-                    System.err.println("Job " + job.id + ": " + e.getMessage());
-                } finally {
-                    synchronized (BO.this) { running--; }
-                }
-            }
-        };
-
         try {
-            background.start(); // Không gọi run(), join() hoặc chờ kết quả ở đây.
+            new Thread() {
+                public void run() {
+                    job.state = "RUNNING";
+                    try {
+                        // TCP Client nằm ngay trong thread của BO, không gọi hàm phụ.
+                        try (Socket socket = new Socket()) {
+                            socket.connect(worker, 3000);
+                            socket.setSoTimeout(10000);
+                            DataInputStream dis = new DataInputStream(socket.getInputStream());
+                            DataOutputStream dos = new DataOutputStream(socket.getOutputStream());
+                            dos.writeLong(input);
+                            dos.flush();
+                            if (!dis.readBoolean()) throw new IOException(dis.readUTF());
+                            job.result = Long.toString(dis.readLong());
+                        }
+                        job.state = "DONE";
+                    } catch (Exception e) {
+                        job.result = "Khong nhan duoc ket qua tu worker";
+                        job.state = "FAILED";
+                        System.err.println("Job " + job.id + ": " + e.getMessage());
+                    } finally {
+                        synchronized (BO.this) { running--; }
+                    }
+                }
+            }.start();
         } catch (RuntimeException e) {
             jobs.remove(job.id);
             synchronized (BO.this) { running--; }

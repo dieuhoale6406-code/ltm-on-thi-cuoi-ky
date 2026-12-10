@@ -20,13 +20,14 @@ class XuLy extends Thread {
     public void run() {
         try (Socket s = socket) {
             s.setSoTimeout(10000);
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
             for (int attempt = 0; attempt < 10; attempt++) {
-                long n = Long.parseLong(in.readUTF());
+                long n = Long.parseLong(dis.readUTF());
                 if (n == 1) return;
                 if (n < 2 || n > 1_000_000_000L) {
-                    out.writeUTF("BAD_INPUT"); out.flush(); return;
+                    dos.writeUTF("BAD_INPUT");
+                    dos.flush(); return;
                 }
 
                 // Điều kiện tồn tại căn nguyên thủy: 2,4,p^k,2*p^k (p lẻ nguyên tố).
@@ -43,7 +44,8 @@ class XuLy extends Thread {
                     if (odd > 1) factors++;
                 }
                 boolean exists = n == 2 || n == 4 || (odd % 2 != 0 && factors == 1);
-                if (!exists) { out.writeUTF("NO_SOLUTION"); out.flush(); return; }
+                if (!exists) { dos.writeUTF("NO_SOLUTION");
+                dos.flush(); return; }
 
                 // Tính phi(n).
                 long phi = n, value = n;
@@ -79,8 +81,8 @@ class XuLy extends Thread {
                     }
                     if (valid) { answer = m; break; }
                 }
-                out.writeUTF(answer < 0 ? "SEARCH_TIMEOUT" : Long.toString(answer));
-                out.flush();
+                dos.writeUTF(answer < 0 ? "SEARCH_TIMEOUT" : Long.toString(answer));
+                dos.flush();
             }
         } catch (Exception e) { System.out.println("Ket thuc: " + e); }
     }

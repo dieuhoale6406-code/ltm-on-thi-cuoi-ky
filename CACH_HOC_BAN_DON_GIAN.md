@@ -1,9 +1,12 @@
 # Cách đọc bản đơn giản — bám thao tác trong main
 
+**Quy ước gọn thống nhất:** dùng dis/dos; đọc rồi in/gửi một lần thì gộp trực tiếp, chỉ giữ biến để kiểm tra/tái sử dụng hoặc giữ đúng thứ tự xử lý. [Xem quy ước](QUY_UOC_CODE.md).
+
+
 Tôi đã tự thêm hàm solve, lớp Chuoi/NgayThang và wrapper để tái sử dụng ở bản trước. Đó là cách tổ chức do tôi chọn, không phải chứng cứ thầy dạy như vậy. Bản hiện tại bỏ cách vòng qua helper ở các bài mạng.
 
 ## 4 quy tắc
-1. TCP/UDP cơ bản: toàn bộ nhận → xử lý → gửi trong main. In hoa chỉ cần `String ketQua = str.toUpperCase();`.
+1. TCP/UDP cơ bản: toàn bộ nhận → xử lý → gửi trong main. In hoa một lượt dùng `dos.writeUTF(dis.readUTF().toUpperCase());`.
 2. Đề yêu cầu nhiều client: main accept, XuLy/Handler extends Thread; xử lý trực tiếp trong run(). Không gọi thêm hàm serve/solve để bọc thao tác một dòng.
 3. Bài ngày tháng/nguyên tố: các bước parse và vòng lặp ở ngay server, không phải mở lớp NgayThang/SoNguyenTo mới hiểu được.
 4. MVC: giữ Controller/BO/Model đúng đề. BO mở Thread có run(), TCP gửi/nhận viết ngay trong thread. Model.solve còn vì đề đang hỏi một hàm nghiệp vụ lớn, không phải để bọc toUpperCase.

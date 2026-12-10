@@ -17,19 +17,20 @@ class XuLy extends Thread {
     public void run() {
         try (Socket s=socket) {
             s.setSoTimeout(10000);
-            DataInputStream in=new DataInputStream(s.getInputStream());
-            DataOutputStream out=new DataOutputStream(s.getOutputStream());
+            DataInputStream dis=new DataInputStream(s.getInputStream());
+            DataOutputStream dos=new DataOutputStream(s.getOutputStream());
             StringBuilder secret=new StringBuilder(); Random random=new Random();
             String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
             for(int i=0;i<30;i++) secret.append(alphabet.charAt(random.nextInt(52)));
             while(true) {
-                String guess=in.readUTF(), reply;
+                String guess=dis.readUTF(), reply;
                 if (!guess.matches("[a-zA-Z]+")) reply="Khong dung dinh dang";
                 else {
                     int c=guess.compareTo(secret.toString());
                     reply=c==0 ? "Chuc mung vi da doan dung" : c>0 ? ">" : "<";
                 }
-                out.writeUTF(reply); out.flush();
+                dos.writeUTF(reply);
+                dos.flush();
                 if(reply.equals("Chuc mung vi da doan dung")) return;
             }
         } catch(Exception e) { System.out.println("Đóng client: "+e.getMessage()); }

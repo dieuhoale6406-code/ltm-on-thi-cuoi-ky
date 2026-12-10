@@ -15,10 +15,12 @@ public class Server {
                 new Thread(() -> {
                     try (Socket s = socket) {
                         s.setSoTimeout(10000);
-                        String cmd = new DataInputStream(s.getInputStream()).readUTF();
+                        DataInputStream dis = new DataInputStream(s.getInputStream());
+                        String cmd = dis.readUTF(); // Giữ vì cần nhận trước khi sleep.
                         Thread.sleep(delay);
-                        DataOutputStream out = new DataOutputStream(s.getOutputStream());
-                        out.writeUTF(cmd.equals("HELLO") ? "OK" : "DENY"); out.flush();
+                        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                        dos.writeUTF(cmd.equals("HELLO") ? "OK" : "DENY");
+                        dos.flush();
                     } catch (Exception e) { System.out.println("Đã dọn kết nối: " + e); }
                 }).start();
             }
@@ -36,9 +38,11 @@ public class Client {
         try (Socket s = new Socket()) {
             s.connect(new InetSocketAddress("localhost", 5000), 3000); // Timeout kết nối.
             s.setSoTimeout(1000); // Demo 1s; đề yêu cầu 10s thì đổi 10000.
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            out.writeUTF("HELLO"); out.flush();
-            System.out.println(new DataInputStream(s.getInputStream()).readUTF());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            dos.writeUTF("HELLO");
+            dos.flush();
+            System.out.println(dis.readUTF());
         } catch (SocketTimeoutException e) { System.out.println("TIMEOUT"); }
           catch (EOFException e) { System.out.println("Server đã đóng kết nối"); }
           catch (IOException e) { System.out.println("Lỗi kết nối: " + e.getMessage()); }

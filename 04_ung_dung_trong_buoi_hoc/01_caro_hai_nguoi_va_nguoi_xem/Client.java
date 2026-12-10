@@ -5,13 +5,13 @@ import java.util.Scanner;
 public class Client {
     public static void main(String[] args) throws Exception {
         try (Socket s = new Socket("localhost", 4567)) {
-            DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            DataInputStream in = new DataInputStream(s.getInputStream());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
 
             Thread receiver = new Thread() {
                 public void run() {
                     try {
-                        while (true) System.out.println(in.readUTF());
+                        while (true) System.out.println(dis.readUTF());
                     } catch (IOException e) { System.out.println("Ket thuc nhan"); }
                 }
             };
@@ -21,7 +21,8 @@ public class Client {
             System.out.println("Nhap MOVE x y hoac QUIT");
             while (keyboard.hasNextLine()) {
                 String str = keyboard.nextLine();
-                out.writeUTF(str); out.flush();
+                dos.writeUTF(str);
+                dos.flush();
                 if (str.equals("QUIT")) break;
             }
         }

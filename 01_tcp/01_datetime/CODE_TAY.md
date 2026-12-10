@@ -13,9 +13,9 @@ public class Server {
             System.out.println("TCP 5000: chờ client");
             while (true) {
                 try (Socket s = server.accept()) {
-                    DataOutputStream out = new DataOutputStream(s.getOutputStream());
-                    out.writeUTF(LocalDateTime.now().toString());
-                    out.flush();
+                    DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                    dos.writeUTF(LocalDateTime.now().toString());
+                    dos.flush();
                 } catch (IOException e) { System.out.println(e.getMessage()); }
             }
         }
@@ -30,8 +30,8 @@ import java.net.*;
 public class Client {
     public static void main(String[] args) throws Exception {
         try (Socket s = new Socket("localhost", 5000)) {
-            DataInputStream in = new DataInputStream(s.getInputStream());
-            System.out.println(in.readUTF());
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            System.out.println(dis.readUTF());
         }
     }
 }

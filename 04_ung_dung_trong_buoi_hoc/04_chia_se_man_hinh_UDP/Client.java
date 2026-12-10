@@ -28,8 +28,7 @@ public class Client extends JFrame implements Runnable {
             socket.send(new DatagramPacket(data, data.length));
             DatagramPacket reply = new DatagramPacket(new byte[100], 100);
             socket.receive(reply);
-            String str = new String(reply.getData(), 0, reply.getLength(), "UTF-8");
-            if (!str.equals("Dong y")) return;
+            if (!new String(reply.getData(), 0, reply.getLength(), "UTF-8").equals("Dong y")) return;
 
             socket.setSoTimeout(100);
             byte[] frame = null;
