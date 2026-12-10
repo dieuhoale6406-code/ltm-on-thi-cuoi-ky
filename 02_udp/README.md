@@ -1,5 +1,8 @@
 # UDP
 
+Đọc [TCP và UDP khác nhau ở đâu](TCP_VA_UDP_KHAC_NHAU.md) trước: không chỉ khác tên lớp socket.
+
+
 - [Một datagram một chiều](01_gui_nhan_co_ban/README.md) — P1
 - [UDP request/response](02_request_response/README.md) — P1
 - [Phiên ứng dụng trên UDP](03_nhieu_client_va_trang_thai/README.md) — P2

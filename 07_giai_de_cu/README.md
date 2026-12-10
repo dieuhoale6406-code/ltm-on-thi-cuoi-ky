@@ -1,5 +1,8 @@
 # Giải các dạng đề đã cung cấp
 
+**Bổ sung mới:** [đánh giá5 đề luyện điền code](DANH_GIA_5_DE_LUYEN_MOI.md). Bộ này ghi đề thi thử viết tay; khác nhóm11 tệp đề cũ nộp máy. Ưu tiên học03→04→05→01→02 và học chung phần MVC một lần.
+
+
 **Đọc trước: [Hình thức thi và ưu tiên cho code giấy](HINH_THUC_THI_VA_UU_TIEN.md).** Trong11 tệp được cung cấp, chưa xác nhận được đề thi giấy; không gán năm cũ là code giấy chỉ dựa trên chữ “tự luận”.
 
 

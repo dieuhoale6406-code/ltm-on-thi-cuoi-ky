@@ -62,10 +62,10 @@ public static void main(String[] args) throws Exception {
 ```
 Trong lớp XuLyWorker extends Thread:
 ```java
-Socket socket;
-XuLyWorker(Socket socket) { this.socket = socket; }
+final Socket s;
+XuLyWorker(Socket s) { this.s = s; }
 public void run() {
-    try (Socket s = socket) {
+    try (s) {
         DataInputStream dis = new DataInputStream(s.getInputStream());
         DataOutputStream dos = new DataOutputStream(s.getOutputStream());
         long result = Model.solve(dis.readLong());

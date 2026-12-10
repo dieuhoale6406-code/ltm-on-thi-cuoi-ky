@@ -1,5 +1,8 @@
 # Đối chiếu hình thức thi và ưu tiên cho code giấy
 
+**Bộ mới được bổ sung sau lần kiểm11 tệp:** [5 đề luyện](DANH_GIA_5_DE_LUYEN_MOI.md) ghi rõ “đề thi thử / tự luận viết tay”, phù hợp luyện giấy. Không phải bằng chứng là đề thi chính thức đã ra; kết luận về11 tệp cũ bên dưới giữ nguyên phạm vi.
+
+
 ## Kết luận trong phạm vi tài liệu đã cung cấp
 
 Đã đọc phần chỉ dẫn của11 tệp gốc thuộc2021–2025 (kể cả các bản cùng đề nhưng khác bài làm). **Chưa có tệp nào xác nhận là đề thi viết code trên giấy.** Các tệp đều có hướng dẫn làm trên tệp, lưu PDF và nộp qua MSTeam; có vị trí dán code/kết quả thực thi.

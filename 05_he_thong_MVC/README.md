@@ -1,5 +1,8 @@
 # Câu hệ thống MVC — chỉ học một mạch chính
 
+**Nếu đang làm bộ5 đề Word mới:** mở [MVC theo5 đề luyện](THEO_5_DE_LUYEN.md). Cả5 dùng chung A=start, B=readUTF, C=accept và một sơ đồ; chỉ tình huống xử lý biên thay đổi.
+
+
 **Bắt đầu ở [08_mvc_tcp_worker/CODE_GIAY.md](08_mvc_tcp_worker/CODE_GIAY.md).** Đây là phần chính cần tự viết lại trong phòng thi. Không cần đi tuần tự tất cả thư mục01–08.
 
 ## Học gì và code ở đâu?

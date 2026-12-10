@@ -8,8 +8,8 @@ public class WorkerServer {
         try (ServerSocket server = new ServerSocket(port)) {
             System.out.println("Worker dang nghe TCP " + port);
             while (true) {
-                Socket socket = server.accept();
-                new XuLyWorker(socket).start();
+                Socket s = server.accept();
+                new XuLyWorker(s).start();
             }
         }
     }
@@ -17,10 +17,10 @@ public class WorkerServer {
 }
 
 class XuLyWorker extends Thread {
-    Socket socket;
-    XuLyWorker(Socket socket) { this.socket = socket; }
+    final Socket s;
+    XuLyWorker(Socket s) { this.s = s; }
     public void run() {
-        try (Socket s = socket) {
+        try (s) {
             s.setSoTimeout(10000); // Đọc input; không giới hạn thời gian chạy Model.solve.
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());

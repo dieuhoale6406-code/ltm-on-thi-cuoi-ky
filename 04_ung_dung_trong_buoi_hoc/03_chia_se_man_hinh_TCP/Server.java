@@ -36,10 +36,10 @@ class ChupManHinh extends Thread {
     }
 }
 class XuLy extends Thread {
-    Socket socket;
-    XuLy(Socket socket) { this.socket = socket; }
+    final Socket s;
+    XuLy(Socket s) { this.s = s; }
     public void run() {
-        try (Socket s = socket) {
+        try (s) {
             s.setSoTimeout(10000);
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());

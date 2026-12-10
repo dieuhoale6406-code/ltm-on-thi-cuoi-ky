@@ -16,13 +16,13 @@ public class Server {
 }
 
 class XuLy extends Thread {
-    Socket socket;
+    final Socket s;
     CaroRoom room;
     boolean watch;
-    XuLy(Socket socket, CaroRoom room) { this.socket = socket; this.room = room; }
+    XuLy(Socket s, CaroRoom room) { this.s = s; this.room = room; }
     public void run() {
         DataOutputStream dos = null;
-        try (Socket s = socket) {
+        try (s) {
             dos = new DataOutputStream(s.getOutputStream());
             DataInputStream dis = new DataInputStream(s.getInputStream());
             s.setSoTimeout(10000);

@@ -41,3 +41,17 @@ MVC vẫn giữ Controller/BO/Model và dữ liệu Job. Code ngắn không có 
 
 ## 5. Bài luyện
 Bản code giấy lấy cùng source với bài chạy. Trang đục lỗ và trắc nghiệm dùng cùng dis/dos và kiểu gộp này. Các bài mới ghi rõ giả định, không đánh đồng đoạn trích với chương trình Java độc lập.
+
+
+## Socket đã có: dùng try(s), không tạo alias
+```java
+Socket s = server.accept();
+new Thread() {
+    public void run() {
+        try (s) {
+            // dis/dos và xử lý ở đây.
+        } catch (IOException e) { System.out.println(e); }
+    }
+}.start();
+```
+Biến s ở đây là local không gán lại (effectively final). Nếu handler giữ s làm field thì khai báo final Socket s và gán trong constructor. Java9+ cho phép try(s). Khi chưa có biến s, try(Socket s = new Socket(...)) vẫn là cách khai báo/tự đóng ngắn; điều cần tránh là Socket socket rồi lại Socket s = socket chỉ để đặt tên lần hai.

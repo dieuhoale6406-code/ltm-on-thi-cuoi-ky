@@ -1,5 +1,8 @@
 # Cẩm nang Lập trình mạng: ôn trong 1 ngày
 
+**Bổ sung theo5 đề luyện:** [đánh giá và thứ tự học](07_giai_de_cu/DANH_GIA_5_DE_LUYEN_MOI.md) · [caro/màn hình: bản ngắn cần thuộc](04_ung_dung_trong_buoi_hoc/00_BAN_NGAN_CAN_THUOC.md) · [TCP khác UDP ở đâu?](02_udp/TCP_VA_UDP_KHAC_NHAU.md).
+
+
 **Tìm phần cần học:** [MVC: học file nào?](05_he_thong_MVC/README.md) · [Thiết kế↔code là gì?](06_thiet_ke_va_code_module/README.md) · [Đề cũ có phải thi giấy?](07_giai_de_cu/HINH_THUC_THI_VA_UU_TIEN.md).
 
 

@@ -34,11 +34,11 @@ public class BO {
                     job.state = "RUNNING";
                     try {
                         // TCP Client nằm ngay trong thread của BO, không gọi hàm phụ.
-                        try (Socket socket = new Socket()) {
-                            socket.connect(worker, 3000);
-                            socket.setSoTimeout(10000);
-                            DataInputStream dis = new DataInputStream(socket.getInputStream());
-                            DataOutputStream dos = new DataOutputStream(socket.getOutputStream());
+                        try (Socket s = new Socket()) {
+                            s.connect(worker, 3000);
+                            s.setSoTimeout(10000);
+                            DataInputStream dis = new DataInputStream(s.getInputStream());
+                            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
                             dos.writeLong(input);
                             dos.flush();
                             if (!dis.readBoolean()) throw new IOException(dis.readUTF());

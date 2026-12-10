@@ -19,3 +19,6 @@ Lần dọn cấu trúc: đã bỏ helper không còn được ví dụ sử d�
 
 
 Bài TCP05 đổi sang EOF; bản độ dài giữ riêng. Chưa biên dịch/chạy Java hoặc truyền file thực tế theo yêu cầu học source.
+
+
+Lần làm rõ socket/caro/màn hình/5 đề: đã rà source và nội dungWord/đáp án, bổ sung ClientGUI và ghi chú giao thức; chưa biên dịch/chạy Java hoặc GUI/server theo yêu cầu học source.
