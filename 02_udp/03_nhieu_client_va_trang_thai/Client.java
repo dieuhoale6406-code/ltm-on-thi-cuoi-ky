@@ -1,16 +1,20 @@
 import java.net.*;
+import java.util.*;
 public class Client {
     public static void main(String[] args) throws Exception {
-        try (DatagramSocket socket = new DatagramSocket()) {
-            socket.connect(InetAddress.getByName("localhost"), 5555);
+        try (DatagramSocket socket = new DatagramSocket(); Scanner sc = new Scanner(System.in)) {
             socket.setSoTimeout(2000);
-            for (String cmd : new String[]{"test", "HELLO", "xin chao", "QUIT"}) {
-                byte[] data = cmd.getBytes("UTF-8");
-                socket.send(new DatagramPacket(data, data.length));
+            while (true) {
+                String str = sc.nextLine();
+                if (str.equals("QUIT")) break;
+                byte[] data = str.getBytes("UTF-8");
+                socket.send(new DatagramPacket(data, data.length, InetAddress.getByName("localhost"), 5555));
                 DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
                 socket.receive(p);
-                System.out.println(cmd + " -> " + new String(p.getData(), 0, p.getLength(), "UTF-8"));
+                System.out.println(new String(p.getData(), 0, p.getLength(), "UTF-8"));
             }
+        } catch (SocketTimeoutException e) {
+            System.out.println("TIMEOUT");
         }
     }
 }

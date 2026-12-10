@@ -1,7 +1,7 @@
-# Luyện: Phiên ứng dụng trên UDP
+# Tự kiểm tra — nhiều Client UDP
 
-1. Chạy và giải thích toàn bộ lần gửi/nhận: Client tự gửi test, HELLO, xin chao, QUIT; thấy DENY, OK, XIN CHAO, BYE. Đổi sang client khác vẫn phải đăng ký riêng.
-2. Không nhìn source, viết lại hai phía trên giấy. Khoanh nơi bị chặn chờ dữ liệu.
-3. Đổi trực tiếp đoạn xử lý thành vòng lặp kiểm tra số nguyên tố; nếu bài không có request, thêm request và mô tả thứ tự mới.
-4. Tắt một phía bất ngờ: viết cách thoát phiên và giữ server tiếp tục.
-5. Tự chấm: đúng socket; đúng peer/port; đúng kiểu dữ liệu; đúng thứ tự; đúng điều kiện dừng; đủ đóng tài nguyên. Mỗi mục một điểm; thiếu mục nào viết lại mục đó.
+1. Chỉ dòng nào giúp Server biết người vừa gửi? Vì sao không cần accept?
+2. Hai Client cùng máy khác nhau ở thông tin nào? Đáp án: cổng nguồn.
+3. Đổi in hoa thành trả lại nguyên chuỗi, giữ nguyên cách gửi/nhận.
+4. Gõ QUIT ở A: Server và B có dừng không? Vì sao? Đáp án: không; A chỉ thoát cục bộ.
+5. Khi nào mới cần Map? Đáp án: khi phải nhớ riêng trạng thái của từng Client.

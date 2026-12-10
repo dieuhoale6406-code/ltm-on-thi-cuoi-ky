@@ -1,34 +1,20 @@
-# Bản trực tiếp để luyện viết tay
+# Code viết tay — cùng một bản với source
 
-Server/Client dưới đây là code của chính bài này, không gọi solve/Chuoi/NgayThang. Bài đơn luồng ở main; bài nhiều client có Handler.run. Học từng phía, che source rồi viết lại. Giữ kiểu dữ liệu, thứ tự, độ dài và điều kiện dừng.
+Đây là ví dụ biên soạn của tôi. Đọc README của bài để biết nguồn, trọng tâm và giả định. Không có bản code khác để học thêm.
 
 ## Server.java
+
 ```java
 import java.net.*;
-import java.util.*;
 public class Server {
     public static void main(String[] args) throws Exception {
-        Map<SocketAddress, Long> sessions = new HashMap<>();
         try (DatagramSocket socket = new DatagramSocket(5555)) {
             while (true) {
                 DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
                 socket.receive(p);
-                long now = System.currentTimeMillis();
-                Iterator<Map.Entry<SocketAddress, Long>> it = sessions.entrySet().iterator();
-                while (it.hasNext()) {
-                    if (now - it.next().getValue() > 60000) it.remove();
-                }
-                SocketAddress peer = p.getSocketAddress(); // IP + port phân biệt hai client cùng IP.
-                String cmd = new String(p.getData(), 0, p.getLength(), "UTF-8");
-                String reply;
-                if (cmd.equals("HELLO")) {
-                    if (sessions.size() >= 1000 && !sessions.containsKey(peer)) reply = "BUSY";
-                    else { sessions.put(peer, now); reply = "OK"; }
-                } else if (cmd.equals("QUIT")) { sessions.remove(peer); reply = "BYE"; }
-                else if (!sessions.containsKey(peer)) reply = "DENY";
-                else { sessions.put(peer, now); reply = cmd.toUpperCase(); }
-                byte[] data = reply.getBytes("UTF-8");
-                socket.send(new DatagramPacket(data, data.length, peer));
+                byte[] data = new String(p.getData(), 0, p.getLength(), "UTF-8")
+                        .toUpperCase().getBytes("UTF-8");
+                socket.send(new DatagramPacket(data, data.length, p.getAddress(), p.getPort()));
             }
         }
     }
@@ -36,20 +22,25 @@ public class Server {
 ```
 
 ## Client.java
+
 ```java
 import java.net.*;
+import java.util.*;
 public class Client {
     public static void main(String[] args) throws Exception {
-        try (DatagramSocket socket = new DatagramSocket()) {
-            socket.connect(InetAddress.getByName("localhost"), 5555);
+        try (DatagramSocket socket = new DatagramSocket(); Scanner sc = new Scanner(System.in)) {
             socket.setSoTimeout(2000);
-            for (String cmd : new String[]{"test", "HELLO", "xin chao", "QUIT"}) {
-                byte[] data = cmd.getBytes("UTF-8");
-                socket.send(new DatagramPacket(data, data.length));
+            while (true) {
+                String str = sc.nextLine();
+                if (str.equals("QUIT")) break;
+                byte[] data = str.getBytes("UTF-8");
+                socket.send(new DatagramPacket(data, data.length, InetAddress.getByName("localhost"), 5555));
                 DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
                 socket.receive(p);
-                System.out.println(cmd + " -> " + new String(p.getData(), 0, p.getLength(), "UTF-8"));
+                System.out.println(new String(p.getData(), 0, p.getLength(), "UTF-8"));
             }
+        } catch (SocketTimeoutException e) {
+            System.out.println("TIMEOUT");
         }
     }
 }

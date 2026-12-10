@@ -1,5 +1,7 @@
 # Cẩm nang Lập trình mạng: ôn trong 1 ngày
 
+**UDP đã rút gọn:** [nguồn từng mục và thứ tự học](02_udp/README.md). Mục 03–06 là bài/bảng ôn biên soạn thêm; ưu tiên thuộc 01–02 trước.
+
 **Bổ sung theo5 đề luyện:** [đánh giá và thứ tự học](07_giai_de_cu/DANH_GIA_5_DE_LUYEN_MOI.md) · [caro/màn hình: bản ngắn cần thuộc](04_ung_dung_trong_buoi_hoc/00_BAN_NGAN_CAN_THUOC.md) · [TCP khác UDP ở đâu?](02_udp/TCP_VA_UDP_KHAC_NHAU.md).
 
 

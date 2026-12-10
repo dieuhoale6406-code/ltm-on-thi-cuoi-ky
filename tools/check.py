@@ -103,10 +103,10 @@ def protocol_tests():
     for path in ['02_udp/02_request_response','02_udp/03_nhieu_client_va_trang_thai','02_udp/04_timeout_gui_lai','02_udp/05_danh_so_chia_ghep_goi']:
         args=['drop-first'] if '04_' in path else []
         with server(path,5555,*args,udp=True):
-            output=run(['java','-cp',outputs[path],'Client'])
+            output=run(['java','-cp',outputs[path],'Client'],input='xin chao\nQUIT\n' if '03_' in path else None)
             if '02_' in path: assert 'XIN CHÀO' in output
-            if '03_' in path: assert all(x in output for x in ['DENY','OK','BYE'])
-            if '04_' in path: assert 'XIN CHAO' in output and 'Thử lại' in output
+            if '03_' in path: assert 'XIN CHAO' in output
+            if '04_' in path: assert 'XIN CHAO' in output and 'TIMEOUT' in output
             if '05_' in path: assert '3500' in output
     with server('07_giai_de_cu/2023',5000):
         assert 'hop le' in run(['java','-cp',outputs['07_giai_de_cu/2023'],'Client','14'])
@@ -115,7 +115,7 @@ def protocol_tests():
         assert 'Chuc mung' in run(['java','-cp',outputs['07_giai_de_cu/2025/doan_chuoi'],'Client'])
     with server('05_he_thong_MVC/04_kiem_tra_tien_do_lay_ket_qua',8080):
         assert 'DONE' in run(['java','-cp',outputs['05_he_thong_MVC/04_kiem_tra_tien_do_lay_ket_qua'],'Client'])
-    print('PASS protocols: TCP concurrency/session/date/file/timeout, UDP reply/session/retry/reassembly, exam 2023/2025, HTTP 202+poll',flush=True)
+    print('PASS protocols: TCP concurrency/session/date/file/timeout, UDP reply/multiple-clients/retry/reassembly, exam 2023/2025, HTTP 202+poll',flush=True)
 def links():
     import re
     broken=[]

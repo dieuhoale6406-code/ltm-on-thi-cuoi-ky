@@ -1,7 +1,7 @@
-# Luyện: RequestId và gửi lại hữu hạn
+# Tự kiểm tra — timeout và gửi lại
 
-1. Chạy và giải thích toàn bộ lần gửi/nhận: Server thêm đối số drop-first: cố tình bỏ phản hồi đầu nhưng đã cache. Client retry và nhận kết quả. Cache bị xóa, restart hoặc đổi port có thể làm request chạy lại: không hứa exactly-once.
-2. Không nhìn source, viết lại hai phía trên giấy. Khoanh nơi bị chặn chờ dữ liệu.
-3. Đổi trực tiếp đoạn xử lý thành vòng lặp kiểm tra số nguyên tố; nếu bài không có request, thêm request và mô tả thứ tự mới.
-4. Tắt một phía bất ngờ: viết cách thoát phiên và giữ server tiếp tục.
-5. Tự chấm: đúng socket; đúng peer/port; đúng kiểu dữ liệu; đúng thứ tự; đúng điều kiện dừng; đủ đóng tài nguyên. Mỗi mục một điểm; thiếu mục nào viết lại mục đó.
+1. setSoTimeout có tự gửi lại không? Đáp án: không, vòng for mới làm việc đó.
+2. Vì sao catch nằm trong for? Đáp án: để lần timeout chưa kết thúc toàn bộ bài.
+3. Nhận được rồi mà không return thì sao? Đáp án: Client có thể tiếp tục gửi lại dù đã có kết quả.
+4. Tối đa bao nhiêu lần gửi? Đáp án: 3 lần tổng cộng.
+5. Vì sao không áp dụng nguyên mẫu cho trừ tiền? Đáp án: cùng yêu cầu có thể được thực hiện nhiều lần; cần chống thực hiện trùng.
