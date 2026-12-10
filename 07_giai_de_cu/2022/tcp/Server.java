@@ -16,7 +16,7 @@ class Handler extends Thread {
     final Socket s;
     Handler(Socket s) { this.s = s; }
     public void run() {
-        try (Socket closeWhenDone = s) {
+        try (s) {
             s.setSoTimeout(10000);
             DataInputStream dis = new DataInputStream(s.getInputStream());
             DataOutputStream dos = new DataOutputStream(s.getOutputStream());
