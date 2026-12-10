@@ -1,5 +1,7 @@
 # Lộ trình 1 ngày: 8 giờ học tập trung, có nghỉ
 
+Cập nhật phần MVC: dùng [ví dụ BO mở thread gửi TCP sang Worker](05_he_thong_MVC/08_mvc_tcp_worker/README.md) làm bài chính trong80 phút dành cho hệ thống. Đọc [cách ôn theo lời thầy](05_he_thong_MVC/ON_THEO_DUNG_LOI_THAY.md); queue/session là phần bổ trợ, không học lại thành nhiều hệ thống rời.
+
 Nếu còn ít hơn 8 giờ: ưu tiên các hàng P1; dành thời gian tự viết, không chỉ đọc.
 
 | Thời lượng | Việc làm | Đạt khi nào |

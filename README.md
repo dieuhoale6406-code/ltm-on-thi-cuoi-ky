@@ -2,6 +2,8 @@
 
 **Mở [on-luyen.html](on-luyen.html) bằng trình duyệt ngay.** Trang chạy offline, không cần cài thư viện. Làm chẩn đoán trước, học các mục còn yếu, rồi viết lại code trên giấy. [Lộ trình 1 ngày](LO_TRINH_ON_TAP.md) là điểm bắt đầu khi đọc tài liệu.
 
+**Câu hệ thống MVC theo lời dặn mới:** [Ôn đúng trọng tâm](05_he_thong_MVC/ON_THEO_DUNG_LOI_THAY.md) · [Code đầy đủ BO mở thread + TCP Worker, kèm luồng/deployment](05_he_thong_MVC/08_mvc_tcp_worker/README.md) · [Code viết tay](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md).
+
 ## Chỉ nhớ 6 khung trước
 1. TCP: `ServerSocket → accept → stream → đọc → xử lý → ghi → đóng`.
 2. Nhiều client: `accept` ở luồng chính, mỗi socket có một handler chạy bằng `start()`.

@@ -1,4 +1,6 @@
 # Ma trận bao phủ theo nguồn đã cung cấp
+
+Cập nhật lời dặn bổ sung: **BO mở thread nền, TCP Client phân việc sang máy con Worker, vẽ luồng và deployment** → [MVC_TCP_Worker](05_he_thong_MVC/08_mvc_tcp_worker/README.md), source đầy đủ8 lớp và [code giấy](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), mứcP1.
 | Nội dung | Nguồn đối chiếu | Nơi học/source | Mức |
 |---|---|---|---|
 | Client/server, tầng ứng dụng/giao vận | Sheet buổi2 | 00_nen_tang; phụ lục HTTP bên dưới |P1/P2|

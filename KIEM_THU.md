@@ -1,5 +1,7 @@
 # Trạng thái kiểm tra
 
+Phần `05_he_thong_MVC/08_mvc_tcp_worker` được bổ sung sau đó theo yêu cầu học source: **không biên dịch, không chạy server, không chạy kiểm thử**. Các lệnh và đầu ra trong README là hướng dẫn/kết quả mong đợi.
+
 Theo yêu cầu người học, đã dừng chạy thử/biên dịch và ưu tiên bàn giao source để học. Không cần chạy kiểm thử để sử dụng cẩm nang hoặc HTML.
 
 Trước khi dừng, 27 nhóm source Java độc lập đã biên dịch được bằng chế độ Java17. Kiểm tra helper đã qua: ngày STRICT, số học đối chiếu vét cạn miền nhỏ, ghép frame đảo/trùng/thiếu, job owner/completion/giới hạn queue. Một số source bổ sung sau đó chưa được biên dịch lại.
