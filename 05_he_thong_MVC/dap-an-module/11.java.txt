@@ -1,0 +1,6 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 11.
+public synchronized InetSocketAddress chonWorker() {
+    InetSocketAddress worker = workers.get(nextWorker);
+    nextWorker = (nextWorker + 1) % workers.size();
+    return worker;
+}

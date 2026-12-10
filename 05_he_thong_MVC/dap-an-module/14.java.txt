@@ -1,0 +1,4 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 14.
+public String buildOutputPath(int userId, String jobId) {
+    return OUTPUT_DIR + userId + "_" + jobId + ".docx";
+}

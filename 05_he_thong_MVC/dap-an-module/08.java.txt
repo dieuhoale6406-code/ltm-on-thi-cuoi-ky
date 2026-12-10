@@ -1,0 +1,20 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 08.
+public void run() {
+    try (Socket s = new Socket()) {
+        dao.update(id, "RUNNING", null);
+        s.connect(worker, 3000);
+        s.setSoTimeout(180000);
+        DataInputStream dis = new DataInputStream(s.getInputStream());
+        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+        dos.writeUTF(id);
+        dos.writeUTF(inputKey);
+        dos.flush();
+        if (!id.equals(dis.readUTF())) throw new IOException("Sai id");
+        String resultKey = dis.readUTF();
+        if (resultKey.isEmpty()) throw new IOException("Thieu ket qua");
+        dao.update(id, "DONE", resultKey);
+    } catch (Exception e) {
+        try { dao.update(id, "FAILED", null); }
+        catch (SQLException db) { System.out.println(db); }
+    }
+}

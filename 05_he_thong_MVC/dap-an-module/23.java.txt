@@ -1,0 +1,14 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 23.
+public void insertPending(JobBean job) throws SQLException {
+    String sql = "INSERT INTO jobs(job_id,user_id,input_path,output_path,status) "
+        + "VALUES(?,?,?,?,?)";
+    try (Connection conn = dataSource.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, job.getJobId());
+        ps.setInt(2, job.getUserId());
+        ps.setString(3, job.getInputPath());
+        ps.setString(4, job.getOutputPath());
+        ps.setString(5, job.getStatus());
+        ps.executeUpdate();
+    }
+}

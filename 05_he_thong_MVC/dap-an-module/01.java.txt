@@ -1,0 +1,9 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 01.
+protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+        throws IOException {
+    try {
+        Job job = bo.submit(Long.parseLong(req.getParameter("n")));
+        resp.sendRedirect(req.getContextPath() + "/jobs?id=" + job.id);
+    } catch (RejectedExecutionException e) { resp.sendError(503); }
+      catch (IllegalArgumentException e) { resp.sendError(400); }
+}

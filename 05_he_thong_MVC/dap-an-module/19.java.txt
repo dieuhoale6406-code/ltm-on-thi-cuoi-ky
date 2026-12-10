@@ -1,0 +1,30 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 19.
+protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+    HttpSession session = req.getSession(false);
+    if (session == null || session.getAttribute("userId") == null) {
+        resp.sendRedirect(req.getContextPath() + "/login.jsp");
+        return;
+    }
+    try {
+        int userId = (Integer) session.getAttribute("userId");
+        ConvertBO bo = (ConvertBO) getServletContext().getAttribute("CONVERT_BO");
+        BlockingQueue<ConvertTask> queue =
+            (BlockingQueue<ConvertTask>) getServletContext().getAttribute("PDF_QUEUE");
+        Part pdf = req.getPart("pdfFile");
+        if (pdf == null || pdf.getSize() == 0) { resp.sendError(400); return; }
+        String id = UUID.randomUUID().toString();
+        ConvertTask task = new ConvertTask(id, userId,
+            bo.buildInputPath(userId, id, pdf.getSubmittedFileName()),
+            bo.buildOutputPath(userId, id));
+        pdf.write(task.inputPath());
+        bo.createPendingJob(task);
+        if (!queue.offer(task)) {
+            bo.markRejected(id, "Hang doi day");
+            resp.sendError(503);
+            return;
+        }
+        resp.sendRedirect(req.getContextPath() + "/job-status?jobId=" + id);
+    } catch (IllegalStateException e) { resp.sendError(413); }
+      catch (SQLException e) { resp.sendError(500); }
+}

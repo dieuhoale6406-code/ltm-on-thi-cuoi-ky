@@ -10,7 +10,7 @@
 
 Các file Java thực tế là demo **JDK HTTP**; đoạn Servlet/JSP trong CODE_GIAY là module để học viết giấy, không dán thay nguyên vào Controller implements HttpHandler khi chưa có project Servlet và thư viện tương ứng.
 
-> **Nguồn và phạm vi:** Bám hai lời dặn MVC–BO mở Thread–TCP Worker bạn cung cấp; toàn bộ source và bài n² do tôi biên soạn. Học chính: CODE_GIAY. UUID, RAM, giới hạn4/100, chọn worker luân phiên, JDK HTTP và HTML do tôi thêm; không phải yêu cầu mặc định. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
+> **Nguồn và phạm vi:** Bám hai lời dặn MVC–BO mở Thread–TCP Worker bạn cung cấp; toàn bộ source và bài n² do tôi biên soạn. Học chính: CODE_GIAY. UUID, RAM, giới hạn100 bản ghi, chọn worker luân phiên, JDK HTTP và HTML do tôi thêm; không phải yêu cầu mặc định. [Bảng nguồn toàn repo](../../NGUON_VA_PHAN_BO_SUNG.md).
 
 TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main + Thread.run, không có handle/serve riêng. TCPWorkerClient.java chỉ là chương trình main tham khảo, BO không gọi lớp này. Model.solve giữ vì đề đang hỏi hàm nghiệp vụ lớn trong Model.
 
@@ -18,9 +18,11 @@ TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main +
 
 **Bám hai lời dặn bạn cung cấp; source không phải nguyên văn của thầy.** Chỉ học một bài toán: nhận số n, giả lập xử lý lớn rồi trả n². Giữ nguyên kiến trúc khi thay n² bằng chuyển video, kiểm tra đạo văn hoặc giải bài toán lớn.
 
+**Học [24 bài khuyết nguyên module](../luyen-dien-module.html)** hoặc [bản in](../DE_KHUYET_MODULE.md); CODE_GIAY đã rút gọn cả BO/Worker/Servlet.
+
 Không cần biên dịch/chạy để học. Ví dụ này được bổ sung theo yêu cầu đọc source, **chưa chạy kiểm thử**. Chỉ dẫn chạy ở cuối nếu bạn muốn tự thực hiện.
 
-**Đối chiếu ba ý thầy vừa nhấn mạnh:** WorkerServer chạy riêng và tiếp tục accept sau mỗi job; BO mở Thread rồi trả View sớm; View GET theo jobId mỗi1s đến DONE/FAILED. [CODE_GIAY.md](CODE_GIAY.md) đã có Controller Servlet forward sang JSP tự tải lại, cùng bảng đối chiếu ở mục8. Sơ đồ thầy có DAO/DB; source demo vẫn giữ Job trong Map RAM, không được coi đó là đã triển khai DAO/DB lưu bền.
+**Đối chiếu ba ý thầy vừa nhấn mạnh:** WorkerServer chạy riêng và tiếp tục accept sau mỗi job; BO mở Thread rồi trả View sớm; View GET theo jobId mỗi1s đến DONE/FAILED. [CODE_GIAY.md](CODE_GIAY.md) đã có Controller Servlet POST redirect sang GET rồi forward JSP tự tải lại, kèm bảng đối chiếu ba ý thầy. Sơ đồ thầy có DAO/DB; source demo vẫn giữ Job trong Map RAM, không được coi đó là đã triển khai DAO/DB lưu bền.
 
 ## 1. Hai lời dặn là hai mức của cùng một cách cải thiện
 
@@ -62,7 +64,7 @@ sequenceDiagram
     B->>B: Tạo jobId, lưu PENDING
     B->>T: start() — không join
     B-->>C: Trả Job ngay
-    C-->>U: HTTP202 + jobId/trang trạng thái
+    C-->>U: HTTP303 redirect /?id=jobId (GET trả View)
     T->>T: state = RUNNING
     T->>W: TCP gửi long12
     W->>M: solve(12)
@@ -127,7 +129,7 @@ long result = Model.solve(n); // Thread request chờ vài phút.
 response.getWriter().print(result);
 ```
 
-Sau cải thiện:
+Một cách trả jobId sau cải thiện (đoạn trích, khác redirect PRG của bản hiện tại):
 
 ```java
 Job job = bo.submit(n);       // Mở thread nền rồi trả ngay.
@@ -157,7 +159,7 @@ Không đọc result bằng readUTF nếu worker ghi long. close sau một job. 
 
 - Demo giải bài toán một người dùng; chưa có đăng nhập/owner. Nếu đề yêu cầu kết quả cá nhân, thêm owner lấy từ session và find(id,owner); không lấy owner từ form. Bản Servlet có session trong [phần trước](../web-servlet/README.md).
 - Bài n², mã UUID, giao diện HTML, HTTP server JDK, chọn worker luân phiên và các con số giới hạn đều do tôi chọn để minh họa. Không cần thuộc chúng nếu đề cho sẵn module tương ứng.
-- BO giữ tối đa100 job trong RAM, tối đa4 việc đang chạy. Không có queue ở bản này: hết chỗ báo503. Nếu đề hỏi hàng đợi, thay cách tạo thread bằng pool có bounded queue như [JobService](../03_hang_doi_worker_jobId/JobService.java), còn thân công việc vẫn chứa đoạn TCP gửi/nhận trực tiếp.
+- BO giữ tối đa100 bản ghi job trong RAM (gồm cả việc đã xong), không còn bộ đếm4 việc. Đây không phải giới hạn concurrency; chưa có queue/xóa job cũ: đủ100 bản ghi thì báo503. Nếu đề hỏi hàng đợi, thay cách tạo thread bằng pool có bounded queue như [JobService](../03_hang_doi_worker_jobId/JobService.java), còn thân công việc vẫn chứa đoạn TCP gửi/nhận trực tiếp.
 - Worker được chọn mà không kết nối được/không trả kết quả đúng hạn →FAILED. Không tự chuyển sang worker khác vì timeout không chứng minh việc chưa được thực hiện; với thao tác ghi dữ liệu, retry cần requestId/idempotency.
 - TCP client đọc timeout240000ms (4 phút); Model demo sleep3s, có thể thay thành khoảng3 phút để minh họa. Việc này dành cho **kết nối BO–worker**, không bắt request browser chờ3 phút.
 - setSoTimeout áp dụng mỗi lần đọc socket; không tự hủy Model.solve. Worker có thể vẫn chạy nếu BO đã timeout. Chưa có cancel hay deadline xuyên toàn hệ thống.

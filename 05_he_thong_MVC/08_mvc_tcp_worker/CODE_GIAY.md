@@ -1,178 +1,30 @@
-# MVC–Worker: bản đầy đủ để tra khi luyện module
+# MVC–TCP Worker: bản đầy đủ, viết nguyên module
 
-**Muốn học ngắn:** mở [5 đề khuyết một module](../luyen-dien-module.html) trước. Mỗi bài chỉ có một khối cần điền; file này để tra source, không yêu cầu học thuộc toàn bộ.
+**Đã rút gọn cả module.** Thread, socket và bắt lỗi vẫn nằm trong hàm cần học. Mở [24 đề khuyết nguyên module](../luyen-dien-module.html), hoặc [bản in kèm đáp án](../DE_KHUYET_MODULE.md).
 
-**Nguồn:** kiến trúc bám lời dặn của thầy bạn chép trong chat. Toàn bộ code dưới do tôi biên soạn, không phải source thầy. Bài tính n², Job trong RAM, các cổng và giới hạn số việc là lựa chọn minh họa của tôi.
+Code do tôi biên soạn theo ba ý thầy. n², UUID, Map và các con số là ví dụ tự chọn, không phải source nguyên văn của thầy. Không có một mã nguồn áp dụng nguyên xi cho mọi đề.
 
-**Phạm vi áp dụng:** đây là một ví dụ MVC có tác vụ lâu, BO mở Thread gửi TCP tới Worker độc lập rồi View hỏi lại. Không phải mã dùng nguyên xi cho mọi đề. `long n`, `long result`, Map RAM, `/jobs`, tên trạng thái và các giới hạn là hợp đồng của ví dụ này; đề cho khác thì theo đề. Nếu chỉ thiếu một hàm, giữ chữ ký/các lớp đề cho, chỉ viết phần thiếu; không thay cả hệ thống bằng ví dụ n². [Cách nhận module và đổi theo đề](../../06_thiet_ke_va_code_module/VI_DU_HAI_KIEU_DE.md).
+## 1. Luồng phải thuộc
 
-**Trước khi chép code:** Job là lớp do ví dụ khai báo ở mục4 và trong [Job.java](Job.java), không có sẵn trong Java. Mỗi public class của source đầy đủ là một file riêng trong cùng project. Nếu IDE không nhận Job, mở [MVC-Worker.code-workspace](MVC-Worker.code-workspace); không tự thêm import Job từ thư viện Java. Các method Servlet/JSP dưới đây là đoạn trích học giấy, khác adapter JDK HTTP trong Controller.java.
+~~~text
+Browser POST n → Controller → BO.submit
+                              tạo Job → start Thread → return Job ngay
+Browser ← redirect /jobs?id=... ← Controller
+Browser GET /jobs?id=... → Controller → BO.find → View
 
-**Học nhanh:** thuộc Controller ở mục 2, thân run của BO ở mục 3 và phần accept/run của Worker ở mục 5 trước. Job/Model chỉ cần hiểu dữ liệu và vai trò. Các giới hạn tải trong BO được ghi rõ là phần mở rộng.
+Thread BO → TCP gửi n → Worker độc lập → Model.solve
+          ← TCP kết quả ←
+          lưu result rồi DONE; lỗi → FAILED
 
-## 1. Nhớ luồng trước khi nhớ code
+View: còn PENDING/RUNNING → 1 giây GET lại; DONE/FAILED → dừng.
+~~~
 
-```text
-Browser --HTTP--> Controller --> BO.submit(n)
-                                  | tạo Job + start Thread
-Browser <--202 + View + jobId------| trả ngay
+Redirect thêm một GET ngắn để hiện View, không đợi solve. Đây là PRG: POST → Redirect → GET. Không gọi join(), solve() hay chờ TCP trong Controller. Worker và thread BO là hai thành phần khác nhau.
 
-Thread BO --TCP: long n--> Worker --Model.solve--> long kết quả
-Thread BO lưu result, rồi state = DONE (lỗi thì FAILED)
+## 2. Job.java và Model.java
 
-View tự gọi GET id mỗi 1 giây --> Controller --> BO.find(id) --> trạng thái/kết quả
-```
-
-Không gọi solve, không chờ readLong, không join trong Controller. Chờ TCP nằm ở thread nền của BO. Worker là chương trình ServerSocket ở máy con, không phải tên khác của thread BO.
-
-## 2. Controller: đoạn trích Servlet
-
-Giả định Servlet ánh xạ `/jobs`, BO đã khởi tạo **một lần**. BO kiểm tra n trong miền0..10^9; Controller bắt input sai và kiểm tra id trước khi tìm. Imports/lớp Servlet do đề cung cấp hoặc tự viết theo yêu cầu (`javax.servlet.*`, `javax.servlet.http.*`, `java.io.*`). Đây là đoạn trích module, không phải file Java độc lập. `trang_thai.jsp` bên dưới nằm ở thư mục gốc webapp.
-
-POST nộp việc **một lần**, rồi forward ngay sang View; forward chỉ dựng trang ngắn, không chờ solve. View chứa URL GET rõ ràng để lần tải sau chỉ hỏi kết quả, không gửi lại POST.
-
-```java
-protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-        throws ServletException, IOException {
-    try {
-        Job job = bo.submit(Long.parseLong(req.getParameter("n")));
-        resp.setStatus(202);
-        String state = job.state;
-        req.setAttribute("id", job.id);
-        req.setAttribute("state", state);
-        req.setAttribute("result", state.equals("DONE") || state.equals("FAILED") ? job.result : "");
-        req.getRequestDispatcher("/trang_thai.jsp").forward(req, resp);
-    } catch (java.util.concurrent.RejectedExecutionException e) {
-        resp.sendError(503);
-    } catch (IllegalArgumentException e) {
-        resp.sendError(400);
-    }
-}
-
-protected void doGet(HttpServletRequest req, HttpServletResponse resp)
-        throws ServletException, IOException {
-    String id = req.getParameter("id");
-    if (id == null || id.isEmpty()) { resp.sendError(400); return; }
-    Job job = bo.find(id);
-    if (job == null) { resp.sendError(404); return; }
-    String state = job.state;
-    resp.setHeader("Cache-Control", "no-store");
-    req.setAttribute("id", job.id);
-    req.setAttribute("state", state);
-    req.setAttribute("result", state.equals("DONE") || state.equals("FAILED") ? job.result : "");
-    req.getRequestDispatcher("/trang_thai.jsp").forward(req, resp);
-}
-```
-
-Chỉ cần thuộc: POST nộp việc và trả mã; GET chỉ đọc việc đã lưu. Nếu input chưa được kiểm tra thì phải kiểm tra/nhận lỗi và trả 400. Nếu đề có đăng nhập thì kiểm tra session và owner, không trả job của người khác.
-
-### View: trang_thai.jsp tự hỏi lại, dừng khi xong/lỗi
-
-```jsp
-<%@ page contentType="text/html; charset=UTF-8" %>
-<%
-String state = (String) request.getAttribute("state");
-if (state == null) { response.sendError(404); return; }
-%>
-<!doctype html>
-<html><head>
-<% if (!state.equals("DONE") && !state.equals("FAILED")) { %>
-    <meta http-equiv="refresh"
-          content="1;url=<%= request.getContextPath() %>/jobs?id=<%= request.getAttribute("id") %>">
-<% } %>
-</head><body>
-<p>Ma viec: ${id}</p>
-<p>Trang thai: ${state}</p>
-<p>Ket qua: ${result}</p>
-</body></html>
-```
-
-`content="1;url=..."` bảo trình duyệt sau1 giây tải URL **GET /jobs?id=...**. Mỗi GET chỉ find rồi trả View mới; chưa xong thì trang mới lại có meta refresh. DONE/FAILED thì không sinh meta refresh, nên dừng hỏi. Các giá trị id/state/result của demo do Server sinh (UUID, trạng thái cố định, kết quả số/thông báo lỗi cố định); khi hiển thị dữ liệu người dùng trong bài khác cần escape HTML.
-
-Hai method cố ý đặt thuộc tính và forward trực tiếp, không giấu phần hiển thị trong hàm tiện ích dùng chung. Bản `Controller.java` chạy JDK HTTP dùng `View.java` thay JSP nhưng giữ cùng luồng; không ghép nguyên đoạn Servlet vào lớp HttpHandler đó.
-
-## 3. BO: 6 bước cần nhớ
-
-1. Tạo Job và lưu vào jobs.
-2. Mở `new Thread() { public void run() { ... } }.start()`.
-3. Trong run: RUNNING → Socket → dis/dos → writeLong → flush → readLong.
-4. Lưu kết quả trước khi ghi DONE; lỗi thì FAILED.
-5. Ngoài thread: return job ngay.
-6. find(id) chỉ jobs.get(id), không chạy lại solve.
-
-Source BO đầy đủ được chép bên dưới, không có giao thức khác. Các dòng kiểm tra 100 job/4 việc, đếm running và chọn worker luân phiên là phần quản lý tải **tôi bổ sung**. Khi đề chỉ hỏi thân thread, viết phần run; không cần chép constructor/danh sách worker nếu đề đã cho sẵn.
-
-```java
-// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
-// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
-import java.io.*;
-import java.net.*;
-import java.util.*;
-import java.util.concurrent.*;
-
-public class BO {
-    private final Map<String, Job> jobs = new ConcurrentHashMap<>();
-    private final List<InetSocketAddress> workers;
-    private int nextWorker, running;
-
-    public BO(List<InetSocketAddress> workers) {
-        if (workers.isEmpty())
-            throw new IllegalArgumentException("Can it nhat mot worker");
-        this.workers = List.copyOf(workers);
-    }
-
-    public synchronized Job submit(long n) {
-        if (n < 0 || n > 1_000_000_000L)
-            throw new IllegalArgumentException("Sai input");
-        if (jobs.size() >= 100 || running >= 4)
-            throw new RejectedExecutionException("BUSY");
-        InetSocketAddress worker = workers.get(nextWorker);
-        nextWorker = (nextWorker + 1) % workers.size();
-        Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
-        jobs.put(job.id, job);
-        running++;
-        try {
-            new Thread() {
-                public void run() {
-                    job.state = "RUNNING";
-                    try (Socket s = new Socket()) {
-                        s.connect(worker, 3000);
-                        s.setSoTimeout(240000); // Chờ đọc tối đa 4 phút; demo solve chỉ mất 3 giây.
-                        DataInputStream dis = new DataInputStream(s.getInputStream());
-                        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-                        dos.writeLong(n);
-                        dos.flush();
-                        job.result = Long.toString(dis.readLong());
-                        job.state = "DONE";
-                    } catch (Exception e) {
-                        job.result = "Worker loi";
-                        job.state = "FAILED";
-                    } finally {
-                        synchronized (BO.this) {
-                            running--;
-                        }
-                    }
-                }
-            }.start();
-        } catch (RuntimeException e) {
-            jobs.remove(job.id);
-            running--;
-            throw e;
-        }
-        return job; // Không chờ thread nền, không join().
-    }
-
-    public Job find(String id) {
-        if (id == null || id.isEmpty())
-            return null;
-        return jobs.get(id);
-    }
-}
-```
-
-## 4. Job: mỗi yêu cầu có mã và kết quả riêng
-
-```java
+Job là lớp tự khai báo dưới đây, không có sẵn trong Java. Mỗi public class ở file riêng, cùng source folder. Nếu IDE chưa nhận Job, mở MVC-Worker.code-workspace. Ví dụ một người dùng, chưa có owner/DB.
+~~~java
 // NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
 // Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 import java.util.UUID;
@@ -190,46 +42,9 @@ public class Job {
         this.worker = worker;
     }
 }
-```
+~~~
 
-`volatile` giúp thread HTTP nhìn thấy trạng thái/kết quả được thread BO cập nhật. Không dùng một biến result chung cho mọi người. Giữ `String state = job.state` khi trả status để một phản hồi dùng một trạng thái đã đọc.
-
-## 5. Worker: khung TCP quen thuộc, một input/một output
-
-```java
-// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
-// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
-import java.io.*;
-import java.net.*;
-
-public class WorkerServer {
-    public static void main(String[] args) throws Exception {
-        int port = args.length == 0 ? 6001 : Integer.parseInt(args[0]);
-        try (ServerSocket server = new ServerSocket(port)) {
-            while (true) {
-                Socket s = server.accept();
-                new Thread() {
-                    public void run() {
-                        try (s) {
-                            s.setSoTimeout(10000); // Chờ nhận input, không giới hạn solve().
-                            DataInputStream dis = new DataInputStream(s.getInputStream());
-                            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-                            dos.writeLong(Model.solve(dis.readLong()));
-                            dos.flush();
-                        } catch (Exception e) { System.out.println("Dong ket noi: " + e); }
-                    }
-                }.start();
-            }
-        }
-    }
-}
-```
-
-`dos.writeLong(Model.solve(dis.readLong()))` nhận n → solve → gửi kết quả. Bỏ boolean thành công và chuỗi lỗi của phiên bản trước để giao thức dễ thuộc. Nếu solve lỗi, Worker đóng socket; BO đọc EOF/lỗi hoặc timeout rồi ghi FAILED. Không có kết quả số giả để báo lỗi.
-
-## 6. Model: giữ hàm lớn vì đây là đối tượng đề hỏi
-
-```java
+~~~java
 // NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
 // Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
 // Nghiệp vụ lớn nằm ở Worker, không chạy trực tiếp trong Controller.
@@ -242,47 +57,184 @@ public class Model {
         return n * n;       // Phép bình phương chỉ để kết quả dễ đối chiếu.
     }
 }
-```
+~~~
 
-Giữ Model.solve để thể hiện nghiệp vụ chạy ở Worker. Sleep 3 giây và n² chỉ là giả lập do tôi chọn, không phải thuật toán thầy yêu cầu. BO đọc tối đa 240000 ms = 4 phút, đủ cho ví dụ xử lý khoảng 3 phút; đây là timeout mỗi lần đọc, không tự hủy solve.
+## 3. BO.java — nguyên lớp điều phối
 
-## 7. Deployment cần vẽ
+Đã bỏ bộ đếm running, khóa giảm biến và rollback start để giảm phần phụ. Chọn worker luân phiên và tối đa100 bản ghi RAM là phần minh họa; **không phải giới hạn số thread hay hàng đợi**. Kho đầy thì503, demo chưa xóa job cũ. Nếu đề bắt queue, học nhóm III của bộ24 bài.
 
-```text
-Máy người dùng       Máy Web                       Máy con
-Browser --HTTP8080--> Controller + BO --TCP6001--> Worker + Model
-                     Job lưu tại Web
-                     Thread nền chờ TCP
-```
+~~~java
+// NGUON: Code on tap tu bien soan theo loi dan cua thay; khong phai code nguyen van.
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.concurrent.*;
 
-Có Worker2 thì thêm nhánh TCP tới máy Worker2; mỗi job chọn một worker. Một job không tự bị chia đôi. Chạy hai worker cùng laptop chỉ mô phỏng hai tiến trình.
+public class BO {
+    private final Map<String, Job> jobs = new ConcurrentHashMap<>();
+    private final List<InetSocketAddress> workers;
+    private int nextWorker;
 
-## 8. Đối chiếu 3 ý thầy nhấn mạnh
+    public BO(List<InetSocketAddress> workers) {
+        if (workers.isEmpty()) throw new IllegalArgumentException();
+        this.workers = List.copyOf(workers);
+    }
 
-| Ý thầy                               | Chỗ đáp ứng                                                                                                                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Worker độc lập, POST xong không chết | WorkerServer là tiến trình riêng; main có while(true) accept tiếp. Xong một job chỉ đóng Socket s và kết thúc Thread xử lý job đó, không đóng ServerSocket hoặc thoát chương trình. |
-| Tác vụ nặng chạy riêng, trả View sớm | BO start Thread rồi return Job; Controller forward View ngay, không join/get/readLong chờ kết quả trong request. Phần readLong nằm trong run của BO.                                |
-| View lâu lâu tải lại xem xong chưa   | JSP trên GET theo id mỗi1s; Controller chỉ find. DONE/FAILED dừng refresh. Không gọi submit/solve lại khi tải View.                                                                 |
+    public synchronized Job submit(long n) {
+        if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException();
+        if (jobs.size() >= 100) throw new RejectedExecutionException();
+        InetSocketAddress worker = workers.get(nextWorker);
+        nextWorker = (nextWorker + 1) % workers.size();
+        Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
+        jobs.put(job.id, job);
+        new Thread(() -> {
+            job.state = "RUNNING";
+            try (Socket s = new Socket()) {
+                s.connect(worker, 3000);
+                s.setSoTimeout(240000);
+                DataInputStream dis = new DataInputStream(s.getInputStream());
+                DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                dos.writeLong(n);
+                dos.flush();
+                job.result = Long.toString(dis.readLong());
+                job.state = "DONE";
+            } catch (Exception e) {
+                job.result = "Worker loi";
+                job.state = "FAILED";
+            }
+        }).start();
+        return job;
+    }
 
-**Timeout nào đã được giải quyết?** Request HTTP không còn phải giữ mở suốt lúc solve vài phút. Không có bảo đảm mọi loại timeout biến mất: BO vẫn giới hạn connect3s/read4 phút; Worker chờ input10s, không phải chỉ được solve10s. Việc có thể chạy lâu hơn4 phút thì phải đặt read timeout BO phù hợp hoặc thiết kế lấy kết quả riêng.
+    public Job find(String id) {
+        return id == null ? null : jobs.get(id);
+    }
+}
+~~~
 
-**DAO/DB trong hình thầy:** bản demo này giữ Job ở Map RAM của BO để học luồng; chưa có DAO/DB lưu bền. Kết thúc POST không xóa Job và không giết Worker. Nhưng restart Web Server làm mất Map; restart Worker cũng có thể làm mất việc đang chạy. Nếu đề bắt lưu DB/owner/queue thì bổ sung đúng module, không gọi bản RAM là đã có DB.
+Ghi result trước DONE/FAILED. GET đọc một lần state rồi mới đọc result khi kết thúc; volatile giúp các thread nhìn thấy cập nhật. synchronized chỉ bảo vệ nộp/chọn worker ngắn; Thread mới không giữ khóa đó trong lúc solve.
 
-**Không cần thuộc:** parser HTTP, HTML, WebMain, UUID và cấu hình pool. Nếu đề cho protocol `id + inputKey` như bộ 5 đề luyện thì theo đúng đề, xem [bảng đối chiếu](../THEO_5_DE_LUYEN.md); không trộn với long → long của bài minh họa này.
+## 4. WorkerServer.java — nguyên lớp TCP Server độc lập
 
-## 9. Gặp đề khuyết module: giữ luồng, đối chiếu hợp đồng
+~~~java
+// NGUON: Code on tap tu bien soan theo loi dan cua thay; khong phai code nguyen van.
+import java.io.*;
+import java.net.*;
+
+public class WorkerServer {
+    public static void main(String[] args) throws Exception {
+        int port = args.length == 0 ? 6001 : Integer.parseInt(args[0]);
+        try (ServerSocket server = new ServerSocket(port)) {
+            while (true) {
+                Socket s = server.accept();
+                new Thread(() -> {
+                    try (s) {
+                        s.setSoTimeout(10000);
+                        DataInputStream dis = new DataInputStream(s.getInputStream());
+                        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                        dos.writeLong(Model.solve(dis.readLong()));
+                        dos.flush();
+                    } catch (Exception e) { System.out.println(e); }
+                }).start();
+            }
+        }
+    }
+}
+~~~
+
+Main ở máy Worker luôn accept tiếp. Xong một việc chỉ đóng socket s và kết thúc thread phục vụ việc đó. Không đóng ServerSocket sau mỗi POST, không System.exit().
+
+## 5. Controller — hai module Servlet đầy đủ
+
+Đề cho lớp JobsServlet extends HttpServlet, mapping /jobs, trường BO bo khởi tạo một lần. Imports: java.io.*, java.util.concurrent.RejectedExecutionException, javax.servlet.*, javax.servlet.http.*. Nếu đề dùng Jakarta thì đổi hai import Servlet sang jakarta.servlet, không trộn.
+
+Đây là Servlet học giấy. Controller.java thật trong thư mục là adapter JDK HTTP; không dán hai method này vào lớp implements HttpHandler.
+
+**Module doPost:** nộp một lần rồi redirect. parseLong/BO nhận lỗi số400; kho đầy503.
+
+~~~java
+protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+        throws IOException {
+    try {
+        Job job = bo.submit(Long.parseLong(req.getParameter("n")));
+        resp.sendRedirect(req.getContextPath() + "/jobs?id=" + job.id);
+    } catch (RejectedExecutionException e) { resp.sendError(503); }
+      catch (IllegalArgumentException e) { resp.sendError(400); }
+}
+~~~
+
+**Module doGet:** chỉ tra cứu rồi forward, không nộp lại.
+
+~~~java
+protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+    Job job = bo.find(req.getParameter("id"));
+    if (job == null) { resp.sendError(404); return; }
+    String state = job.state;
+    resp.setHeader("Cache-Control", "no-store");
+    req.setAttribute("id", job.id);
+    req.setAttribute("state", state);
+    req.setAttribute("result", state.equals("DONE") || state.equals("FAILED") ? job.result : "");
+    req.getRequestDispatcher("/trang_thai.jsp").forward(req, resp);
+}
+~~~
+
+## 6. trang_thai.jsp — nguyên file View
+
+Được forward từ GET /jobs?id=...; id/state/result đã đặt vào request. Không cần import Job trong JSP.
+
+~~~jsp
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%
+String state = (String) request.getAttribute("state");
+if (state == null) { response.sendError(404); return; }
+%>
+<!doctype html>
+<html><head>
+<% if (!state.equals("DONE") && !state.equals("FAILED")) { %>
+<meta http-equiv="refresh" content="1">
+<% } %>
+</head><body>
+<p>Ma viec: ${id}</p>
+<p>Trang thai: ${state}</p>
+<p>Ket qua: ${result}</p>
+</body></html>
+~~~
+
+content="1" tải lại **URL GET hiện tại**, giữ nguyên id. Cách ngắn này dựa vào PRG; nếu đổi sang forward trực tiếp từ POST phải chỉ rõ URL GET để tránh nộp lại. UUID/trạng thái/kết quả số/thông báo cố định do server sinh; bài hiển thị văn bản người dùng cần escape HTML.
+
+## 7. Đúng ba ý thầy và timeout
+
+| Ý thầy | Chỗ đáp ứng |
+|---|---|
+| Worker độc lập, làm xong vẫn sống | WorkerServer chạy riêng, while(true) accept tiếp, chỉ đóng socket từng việc |
+| Tác vụ nặng luồng riêng, trả View sớm | BO start rồi return; POST redirect ngay, GET dựng View ngắn |
+| View thỉnh thoảng hỏi đã xong chưa | JSP refresh GET mỗi1s, GET chỉ find; DONE/FAILED dừng |
+
+HTTP không chờ solve vài phút nữa. Không có nghĩa mọi timeout biến mất: connect BO3s, read BO4phút; Worker đọc input10s, **không** giới hạn thời gian Model.solve. Đặt mốc theo đề; timeout socket không tự hủy công việc ở máy con.
+
+## 8. Deployment và đổi theo đề
+
+~~~text
+Máy người dùng --HTTP--> Máy Web/Tomcat            --TCP--> Máy Worker1
+Browser                Controller + BO + Job RAM          WorkerServer + Model
+                       Thread BO chờ TCP         --TCP--> Máy Worker2
+~~~
+
+Một job chọn một máy, không tự chia công thức. Chỉ gửi đường dẫn/key khi Worker truy cập được tệp đó: kho chung hoặc cơ chế truyền tệp đề cho.
 
 | Đề khác chỗ nào? | Phần cần đổi/điền |
 |---|---|
-| Vẫn nhận long, trả long; chỉ khác công thức | Nếu hỏi Model thì đổi thân solve; phần TCP có thể giữ nguyên |
-| Cho sẵn `String id = bo.nop(owner, inputKey)` | Giữ nop với tham số/kiểu trả đúng đề; không chép submit(long) trả Job vào đó |
-| Worker nhận/trả UTF id + key | BO và Worker cùng đúng thứ tự writeUTF/readUTF theo đề; không dùng writeLong/readLong của ví dụ n² |
-| Đã có Xuly extends Thread và main gọi start | Điền thân run; không tạo thêm Thread chỉ để bọc lại công việc |
-| Cho sẵn DAO/DB hoặc yêu cầu kết quả theo account | Gọi đúng DAO và kiểm tra owner từ session theo đề; không thay bằng Map không có owner |
-| Bắt hàng đợi hoặc giới hạn số việc | Nộp vào queue/pool được cho; không tạo Thread vô hạn và gọi đó là hàng đợi |
-| Trả View/JSON/redirect, URL hoặc tên trạng thái khác | Dùng cách trả và tên đề cho; View hỏi đúng id, đúng URL, dừng theo trạng thái kết thúc của đề |
+| Vẫn nhận long, trả long; khác công thức | Đổi Model.solve theo đề |
+| Cho String id = bo.nop(owner, inputKey) | Giữ chữ ký và kiểu trả, không chép submit trả Job |
+| Gửi UTF id + inputKey | Cả BO và Worker đúng thứ tự writeUTF/readUTF |
+| Cho Xuly extends Thread | Điền nguyên run nếu hỏi run, không bọc Thread mới |
+| Yêu cầu tài khoản/DAO/DB | Tra id + owner từ session, không thay bằng Map RAM |
+| Bắt hàng đợi/giới hạn Worker | queue/pool, offer nếu HTTP không được chờ; không Thread vô hạn |
+| View/URL/trạng thái khác | Theo tên và giao diện đề cho |
 
-Luồng cần giữ cho dạng thầy nhấn mạnh: **request không chờ tác vụ nặng; có mã việc để tìm đúng kết quả; WorkerServer tiếp tục nhận việc; tải lại chỉ tra cứu; lỗi có trạng thái kết thúc.** Tách nhiều máy, queue, DAO hay account là yêu cầu theo từng đề, không mặc định có đủ trong demo RAM này.
+Map mất khi Web restart; bản này chưa có DAO/DB hay phục hồi job. Nhóm PDF có DAO và queue nhưng là Worker nội bộ Web, **không tự trở thành Worker TCP chạy máy khác**.
 
-Trước khi nộp, tự hỏi: (1) hàm có đúng tên/tham số/return như chỗ gọi không; (2) hai đầu TCP có khớp kiểu và thứ tự không; (3) phần chờ solve/read nằm ở Thread nền chưa; (4) kết quả gắn đúng id/owner chưa; (5) GET chỉ find và Worker còn accept chưa. Nêu rõ giả định nếu đề chưa cung cấp một hợp đồng cần thiết; không tự bịa tên hàm/DAO rồi coi là đã có.
+Đọc đề: module thiếu → chữ ký → lớp/DAO đã cho → kiểu/thứ tự protocol → thread nào được chờ → nơi lưu id/owner → điều kiện dừng View.
+
+Không chạy hay biên dịch trong lần sửa này; chỉ rà source. Servlet/JSP cần project Servlet tương ứng nếu bạn tự chạy sau.

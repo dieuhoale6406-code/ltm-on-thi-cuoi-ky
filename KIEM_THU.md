@@ -23,3 +23,10 @@ Sửa theo lỗi IDE “Job cannot be resolved to a type”: thêm project/sourc
 Trang MVC5 module mới: chỉ tạo/rà dữ liệu bài luyện, khung/đáp án và mã HTML/JS; không chạy Java/server/Tomcat hoặc mở trình duyệt kiểm thử giao diện. Điểm hoàn thành trên trang là tự đánh giá của người học.
 
 Rút MVC còn2–4 dòng cốt lõi, giữ mức cả module và nháp cũ riêng. Chỉ sửa bài luyện/tài liệu, không thay source Java; không chạy Java/server hoặc mở trình duyệt kiểm thử giao diện.
+
+
+## Lần sửa khuyết nguyên module (hiện tại)
+
+Thay bản lõi2–4 dòng bằng24 module đầy đủ; rút BO/Worker và dùng POST→redirect→GET, đồng bộ CODE_GIAY. Chỉ rà tĩnh:24 id/hợp đồng/đáp án, chữ ký và giao thức hai đầu, JSON/DOM/link HTML, cú pháp JavaScript bằng node --check, git diff. Không biên dịch/chạy Java, không server/Tomcat, không mở browser/GUI để test. Không khẳng định đã kiểm thử runtime.
+
+File .java.txt trong dap-an-module là method đầy đủ trong lớp/imports được đề cho; không phải chương trình độc lập. Hai file .java Worker cần Model/FileModel đúng bài. Trạng thái hoàn thành/checklist HTML do người học tự đánh dấu. Các ghi chú5 bài/lõi2–4 dòng ở trên là lịch sử.

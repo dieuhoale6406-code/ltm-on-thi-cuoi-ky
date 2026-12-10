@@ -1,0 +1,6 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 15.
+public void processTask(ConvertTask task) throws Exception {
+    jobDAO.updateStatus(task.jobId(), "PROCESSING", null);
+    simulateHeavyConvert(task.inputPath(), task.outputPath());
+    jobDAO.updateStatus(task.jobId(), "DONE", null);
+}

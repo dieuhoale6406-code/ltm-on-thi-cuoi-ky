@@ -1,0 +1,12 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 07.
+public long call(long n) throws IOException {
+    try (Socket s = new Socket()) {
+        s.connect(new InetSocketAddress("localhost", 6001), 3000);
+        s.setSoTimeout(240000);
+        DataInputStream dis = new DataInputStream(s.getInputStream());
+        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+        dos.writeLong(n);
+        dos.flush();
+        return dis.readLong();
+    }
+}

@@ -90,3 +90,15 @@ Hai bài TCP dùng Thread ngay trong main, dis/dos, try(s); livestream GUI chỉ
 [luyen-dien-module.html](05_he_thong_MVC/luyen-dien-module.html) gồm5 đề do tôi soạn theo3 ý thầy bạn cung cấp. Cố định một bài long→long, cho sẵn Job/Model/khung để chỉ điền một module. Không phải đề chính thức; không có compiler/chấm tự động toàn module. DAO/account/queue là tình huống theo đề, không tự coi bản RAM đã đáp ứng chúng.
 
 Trang MVC có mức cốt lõi2–4 dòng với khung cho sẵn trong bài luyện, không khẳng định đề thật luôn cho khung. Mức cả module giữ để luyện khi phải viết đủ hàm.
+
+
+## Bộ24 bài MVC khuyết nguyên module
+
+Đã thay bài luyện điền2–4 dòng bằng [24 bài viết trọn module](05_he_thong_MVC/luyen-dien-module.html). Các câu hỏi, checklist và toàn bộ lời giải là phần tôi tự biên soạn, không phải nguyên văn source của thầy.
+
+- Bài01–05 bám ba ý thầy bạn cung cấp; n², Job RAM/UUID, luân phiên và mốc timeout do tôi chọn.
+- Bài06 lấy dạng tác vụ lâu của câu hệ thống2021/2023/2024/05-2025 làm bối cảnh, chuyển thành bài mới. Bài07 là biến thể module TCP Client tự soạn.
+- Bài08–12 tham khảo UTF id/inputKey/resultKey và tình huống trong bộ5 đề Word; mở rộng thành cả module, không coi là đề thi thật.
+- Bài13–24 bám ThucHanh_Code_DeTrong/DE_BAI.md và các module BO/DAO/listener/Servlet/JSP tương ứng. Giữ chữ ký, DTO và key; lời giải sửa lỗi do tôi viết. Không sửa bộ file thực hành gốc, không sao chép nguyên đề/bài làm có tên sinh viên vào repo public.
+
+Servlet dùng PRG để giảm lặp View; BO đầy đủ bỏ đếm4 việc, vẫn có trần100 bản ghi RAM. Đây là lựa chọn đơn giản hóa demo, không phải yêu cầu thầy hay giới hạn concurrency. Nhóm PDF queue nội bộ không tự đáp ứng tách Worker sang máy con qua TCP.

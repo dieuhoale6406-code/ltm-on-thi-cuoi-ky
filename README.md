@@ -2,7 +2,7 @@
 
 > **Nguồn và phạm vi:** Tài liệu và công cụ ôn tập do tôi biên soạn. Không phải nguồn nguyên văn của thầy; lịch học và ưu tiên là đề xuất của tôi. [Bảng nguồn toàn repo](NGUON_VA_PHAN_BO_SUNG.md).
 
-**MVC: học bản ngắn mới trước** → [5 đề khuyết một module](05_he_thong_MVC/luyen-dien-module.html). Cho sẵn khung, chỉ điền2–4 dòng cốt lõi; có mức cả module để luyện sau, không cần chạy Java.
+**MVC: [24 đề khuyết nguyên module](05_he_thong_MVC/luyen-dien-module.html)** — viết cả hàm/lớp/JSP; code đầy đủ đã rút gọn. Ưu tiên01–05 trong một ngày. Có biến thể UTF, hàng đợi/upload/DAO theo bài thực hành; không cần chạy Java.
 
 **Hai đề2025 đã có TCP và biến thể UDP:** [mở bảng chọn bài](07_giai_de_cu/2025/README.md). Client đoán chuỗi cơ bản ngắn, bản gợi ý ở ClientGoiY.java; livestream TCP có GUI JPanel tối giản.
 

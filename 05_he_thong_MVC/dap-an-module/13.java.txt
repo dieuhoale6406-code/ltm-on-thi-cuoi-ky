@@ -1,0 +1,4 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 13.
+public String buildInputPath(int userId, String jobId, String originalFileName) {
+    return UPLOAD_DIR + userId + "_" + jobId + ".pdf";
+}

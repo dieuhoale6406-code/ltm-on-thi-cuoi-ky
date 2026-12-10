@@ -1,0 +1,17 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 06.
+public Job submit(long n) {
+    if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException();
+    Job job = new Job(n, "local");
+    jobs.put(job.id, job);
+    new Thread(() -> {
+        job.state = "RUNNING";
+        try {
+            job.result = Long.toString(Model.solve(n));
+            job.state = "DONE";
+        } catch (Exception e) {
+            job.result = "Xu ly loi";
+            job.state = "FAILED";
+        }
+    }).start();
+    return job;
+}

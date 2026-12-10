@@ -1,0 +1,12 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 16.
+public void contextInitialized(ServletContextEvent sce) {
+    ServletContext ctx = sce.getServletContext();
+    BlockingQueue<ConvertTask> queue = new ArrayBlockingQueue<>(50);
+    ConvertBO bo = new ConvertBO(new JobDAO((DataSource) ctx.getAttribute("DS")));
+    ctx.setAttribute("PDF_QUEUE", queue);
+    ctx.setAttribute("CONVERT_BO", bo);
+    running = true;
+    workerPool = Executors.newFixedThreadPool(3);
+    for (int i = 0; i < 3; i++)
+        workerPool.execute(new ConvertWorker(queue, bo));
+}

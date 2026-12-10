@@ -1,61 +1,34 @@
-# MVC — thuộc 5 lõi code ngắn trước
+# MVC — học nguyên module ngắn nhất theo đúng đề
 
-**Mở [trang luyện](luyen-dien-module.html), chọn “Cốt lõi — điền2–4 dòng”.** Khung hỗ trợ đã cho sẵn; có thể mở ra đọc khi cần. Nháp bản cũ giữ ở mức “Cả module”, nháp hai mức lưu riêng.
+Mở **[24 đề khuyết nguyên module](luyen-dien-module.html)**. Ô viết trống cả method/lớp/JSP; tự viết chữ ký, Thread, socket và catch nếu chúng thuộc module bị thiếu. Không còn mức điền2–4 dòng có khung sẵn.
 
-## 5 phần cần nhớ
+**Bản đầy đủ đã rút gọn:** [CODE_GIAY.md](08_mvc_tcp_worker/CODE_GIAY.md). BO bỏ bộ đếm tải phụ; Worker dùng lambda; Servlet POST redirect sang GET để không lặp phần dựng View. Ba ý thầy vẫn giữ: Worker tiếp tục sống, tác vụ lớn ngoài HTTP request, View hỏi định kỳ rồi dừng.
 
-**1. Worker nhận và xử lý — Worker: đã có dis/dos trong run**
+## Còn một ngày: học theo thứ tự
 
-```java
-dos.writeLong(Model.solve(dis.readLong()));
-dos.flush();
-```
+1. **01–05:** POST, BO gửi TCP, nguyên WorkerServer, GET status, nguyên JSP. Đây là một hệ thống xuyên suốt cần thuộc.
+2. **08–10:** đổi protocol sang UTF id/inputKey/resultKey như bộ5 đề luyện.
+3. **18–20:** Worker queue không chết khi file lỗi, upload không chờ chuyển đổi, status theo đúng chủ.
+4. Còn thời gian: 06–07,11–17,21–24 để luyện tách module, giới hạn tải, listener, tên file và DAO.
 
-**2. BO mở Thread gửi Worker — BO: đã có job, n, dis/dos trong Thread nền**
+## 24 bài gồm những gì?
 
-```java
-dos.writeLong(n);
-dos.flush();
-job.result = Long.toString(dis.readLong());
-job.state = "DONE";
-```
+| Nhóm | Số bài | Trọng tâm |
+|---|---|---|
+| I: 01–05 | 5 | MVC–Thread–TCP Worker đúng3 ý thầy |
+| II: 06–12 | 7 | Local Thread; TCP Client; UTF; chọn Worker; pool/queue giới hạn |
+| III: 13–24 | 12 | PDF không đè file; BO; listener;3 Worker; upload; owner; JSP;3 method DAO |
 
-**3. POST trả View sớm — POST: phần chuyển sang View được cho sau khối này**
+**Nguồn rõ theo từng bài:** code và cách chuyển thành bài khuyết do tôi soạn. Dạng request lâu tham khảo câu hệ thống đề cũ; UTF từ bộ5 đề Word; PDF từ ThucHanh_Code_DeTrong. Không coi đây là24 đề chính thức. File thực hành gốc được giữ nguyên.
 
-```java
-Job job = bo.submit(n);
-resp.setStatus(202);
-```
+**Hai loại Worker:** bài02–03 gửi TCP sang tiến trình máy con. PDF dùng3 thread lấy việc từ queue trong Web; nếu đề bắt tách máy phải thêm module mạng.
 
-**4. GET chỉ hỏi kết quả — GET: id đã kiểm tra, job đã khai báo**
+Trang HTML mở offline, lưu nháp riêng và có nút lưu JSON, bốc bài, in đề giấu đáp án. Checklist là tự kiểm, không chấm Java tự động. Nháp hai chế độ cũ không bị xóa. Không cần Java/Tomcat/server để mở trang.
 
-```java
-job = bo.find(id);
-if (job == null) { resp.sendError(404); return; }
-```
+## Tài liệu tra cứu
 
-**5. View tự tải lại — View: state/id và HTML hiển thị đã cho**
-
-```jsp
-<% if (!state.equals("DONE") && !state.equals("FAILED")) { %>
-    <meta http-equiv="refresh"
-          content="1;url=<%= request.getContextPath() %>/jobs?id=<%= request.getAttribute("id") %>">
-<% } %>
-```
-
-## Rút thế này có thiếu không?
-
-Đây là **phần điền vào khung đề đã cho**, không phải toàn bộ hàm độc lập. Không có helper bí mật: mở “Khung đã cho” hoặc “Ghép vào khung” để thấy Thread, try, socket, stream, bắt lỗi và forward.
-
-Nếu đề yêu cầu viết cả hàm, chọn **Cả module** để luyện bản4–17 dòng. Không xóa Thread nền, xử lý lỗi/đóng socket hoặc trả View khi đề chưa cho sẵn.
-
-Job/Model và protocol long→long được cho ngay trên trang. Các bài do tôi soạn theo3 ý thầy: Worker tiếp tục nhận việc; POST trả sớm; View hỏi trạng thái định kỳ. Không phải đề chính thức; DAO/account/queue theo yêu cầu từng đề. [Nguồn](../NGUON_VA_PHAN_BO_SUNG.md).
-
-## Chỉ tra khi cần
-
-- [CODE_GIAY đầy đủ](08_mvc_tcp_worker/CODE_GIAY.md).
+- [24 đề + đáp án dạng văn bản](DE_KHUYET_MODULE.md).
+- [Các module đáp án tách riêng](dap-an-module/README.md); .java.txt là nguyên method, đặt vào lớp đề cho.
 - [Source và hướng dẫn IDE](08_mvc_tcp_worker/README.md).
-- [MVC trong5 đề Word](THEO_5_DE_LUYEN.md), dùng đúng UTF id/inputKey/resultKey.
-- [Đổi theo module đề hỏi](../06_thiet_ke_va_code_module/VI_DU_HAI_KIEU_DE.md).
-
-Trang luyện mở offline, không cần Java/Tomcat/server. Đáp án và checklist để tự đối chiếu, không tự chấm đúng/sai toàn module.
+- [MVC trong5 đề Word](THEO_5_DE_LUYEN.md).
+- [Đối chiếu hợp đồng khi đề thay đổi](../06_thiet_ke_va_code_module/VI_DU_HAI_KIEU_DE.md).

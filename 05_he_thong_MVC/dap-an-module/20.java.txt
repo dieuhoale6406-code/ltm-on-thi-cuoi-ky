@@ -1,0 +1,18 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 20.
+protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+    HttpSession session = req.getSession(false);
+    if (session == null || session.getAttribute("userId") == null) {
+        resp.sendRedirect(req.getContextPath() + "/login.jsp");
+        return;
+    }
+    try {
+        ConvertBO bo = (ConvertBO) getServletContext().getAttribute("CONVERT_BO");
+        JobBean job = bo.getOwnedJob(req.getParameter("jobId"),
+            (Integer) session.getAttribute("userId"));
+        if (job == null) { resp.sendError(403); return; }
+        resp.setHeader("Cache-Control", "no-store");
+        req.setAttribute("job", job);
+        req.getRequestDispatcher("/job_status.jsp").forward(req, resp);
+    } catch (SQLException e) { resp.sendError(500); }
+}

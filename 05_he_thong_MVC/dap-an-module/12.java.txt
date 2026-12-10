@@ -1,0 +1,11 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 12.
+public String nop(int owner, String inputKey) throws SQLException {
+    String id = dao.create(owner, inputKey);
+    try {
+        pool.execute(new Xuly(id, inputKey, chonWorker(), dao));
+    } catch (RejectedExecutionException e) {
+        dao.update(id, "REJECTED", null);
+        throw e;
+    }
+    return id;
+}

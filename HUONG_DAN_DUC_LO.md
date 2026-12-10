@@ -1,6 +1,6 @@
 # Luyện đục lỗ — 40 bài, 212 ô, 5 mức
 
-**Chỉ ôn MVC theo dạng khuyết module:** mở [5 bài ngắn](05_he_thong_MVC/luyen-dien-module.html). Mức cốt lõi điền2–4 dòng; mức cả module giữ bản4–17 dòng. Đáp án/checklist để tự so sánh; nháp hai mức lưu riêng. Trang40 bài bên dưới vẫn giữ nguyên tiến độ.
+**Ôn MVC khuyết nguyên module:** mở [24 bài](05_he_thong_MVC/luyen-dien-module.html). Viết cả method có chữ ký và thân, nguyên lớp Worker hoặc JSP; các API/kiểu dữ liệu khác được cho rõ. Có đáp án toàn module, checklist tự đối chiếu, lưu nháp/JSON, bốc bài và in đề. Nháp mới lưu riêng, không xóa nháp cũ; trang40 bài bên dưới giữ nguyên tiến độ.
 
 **Nhấp đúp [duc-lo.html](duc-lo.html) để mở trong trình duyệt.** Không cần cài thư viện, khởi động Java hoặc chạy server. Giữ file ở gốc repo để liên kết source hoạt động; khi chỉ cần điền bài, một file HTML này là đủ.
 

@@ -57,7 +57,7 @@ public class Controller implements HttpHandler {
                 }
                 Job job = bo.submit(Long.parseLong(value));
                 request.getResponseHeaders().set("Location", "/?id=" + job.id);
-                reply(request, 202, View.status(job)); // Không đợi Model.solve hoàn tất.
+                request.sendResponseHeaders(303, -1); // Browser GET trạng thái, không đợi Worker.
             } else if (request.getRequestMethod().equals("GET")) {
                 String query = request.getRequestURI().getRawQuery();
                 String id = query == null ? null : parse(query).get("id");

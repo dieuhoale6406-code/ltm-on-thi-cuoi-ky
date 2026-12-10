@@ -1,0 +1,18 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 18.
+public void run() {
+    while (running && !Thread.currentThread().isInterrupted()) {
+        try {
+            ConvertTask task = queue.take();
+            try {
+                convertBO.processTask(task);
+            } catch (InterruptedException e) { throw e; }
+              catch (Exception e) {
+                try { convertBO.markFailed(task.jobId(), "Chuyen doi loi"); }
+                catch (SQLException db) { System.out.println(db); }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            break;
+        }
+    }
+}

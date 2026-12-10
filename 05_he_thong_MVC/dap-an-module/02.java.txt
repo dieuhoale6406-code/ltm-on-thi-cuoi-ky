@@ -1,0 +1,26 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 02.
+public synchronized Job submit(long n) {
+    if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException();
+    if (jobs.size() >= 100) throw new RejectedExecutionException();
+    InetSocketAddress worker = workers.get(nextWorker);
+    nextWorker = (nextWorker + 1) % workers.size();
+    Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
+    jobs.put(job.id, job);
+    new Thread(() -> {
+        job.state = "RUNNING";
+        try (Socket s = new Socket()) {
+            s.connect(worker, 3000);
+            s.setSoTimeout(240000);
+            DataInputStream dis = new DataInputStream(s.getInputStream());
+            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+            dos.writeLong(n);
+            dos.flush();
+            job.result = Long.toString(dis.readLong());
+            job.state = "DONE";
+        } catch (Exception e) {
+            job.result = "Worker loi";
+            job.state = "FAILED";
+        }
+    }).start();
+    return job;
+}

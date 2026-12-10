@@ -1,0 +1,6 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 10.
+public String nop(int owner, String inputKey) throws SQLException {
+    String id = dao.create(owner, inputKey);
+    new Xuly(id, inputKey, chonWorker(), dao).start();
+    return id;
+}

@@ -1,0 +1,19 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 22.
+public JobBean findJobByIdAndUser(String jobId, int sessionUserId)
+        throws SQLException {
+    String sql = "SELECT job_id,user_id,input_path,output_path,status,error_msg "
+        + "FROM jobs WHERE job_id=? AND user_id=?";
+    try (Connection conn = dataSource.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, jobId);
+        ps.setInt(2, sessionUserId);
+        try (ResultSet rs = ps.executeQuery()) {
+            if (!rs.next()) return null;
+            JobBean job = new JobBean(rs.getString("job_id"), rs.getInt("user_id"),
+                rs.getString("input_path"), rs.getString("output_path"),
+                rs.getString("status"));
+            job.setErrorMessage(rs.getString("error_msg"));
+            return job;
+        }
+    }
+}

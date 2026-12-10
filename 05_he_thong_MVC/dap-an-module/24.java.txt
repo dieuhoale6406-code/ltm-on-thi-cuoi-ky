@@ -1,0 +1,12 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 24.
+public void updateStatus(String jobId, String status, String errorMsg)
+        throws SQLException {
+    String sql = "UPDATE jobs SET status=?,error_msg=? WHERE job_id=?";
+    try (Connection conn = dataSource.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        ps.setString(1, status);
+        ps.setString(2, errorMsg);
+        ps.setString(3, jobId);
+        ps.executeUpdate();
+    }
+}

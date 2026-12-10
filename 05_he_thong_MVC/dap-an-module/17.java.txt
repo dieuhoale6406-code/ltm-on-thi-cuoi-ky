@@ -1,0 +1,5 @@
+// NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 17.
+public void contextDestroyed(ServletContextEvent sce) {
+    running = false;
+    if (workerPool != null) workerPool.shutdownNow();
+}
