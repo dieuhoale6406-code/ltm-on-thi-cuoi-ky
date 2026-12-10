@@ -6,3 +6,4 @@
 - [Mỗi kết nối một handler](04_nhieu_client/README.md) — P1
 - [Truyền file nhị phân](05_truyen_file/README.md) — P1
 - [Timeout và dọn kết nối](06_timeout_ngat_ket_noi/README.md) — P1
+- [Chat hai chiều, không phải chờ lượt](07_chat_hai_chieu/README.md) — P2
