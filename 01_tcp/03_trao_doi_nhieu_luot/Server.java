@@ -11,7 +11,9 @@ public class Server {
                     while (true) {
                         String request = in.readUTF();
                         if (request.equals("QUIT")) break;
-                        out.writeUTF(Chuoi.solve(request)); out.flush();
+                        String ketQua = request.toUpperCase();
+                        out.writeUTF(ketQua);
+                        out.flush();
                     }
                 } catch (IOException e) { System.out.println("Kết thúc phiên: " + e); }
             }

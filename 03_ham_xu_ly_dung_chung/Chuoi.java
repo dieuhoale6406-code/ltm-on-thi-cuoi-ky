@@ -1,11 +1,11 @@
 public class Chuoi {
-    public static boolean alphabet(String s) {
-        return s != null && s.matches("[a-zA-Z]+");
-    }
-    public static String reverse(String s) {
-        return new StringBuilder(s).reverse().toString();
-    }
-    public static String solve(String s) {
-        return s.toUpperCase(java.util.Locale.ROOT);
+    public static void main(String[] args) {
+        String str = "xin chao";
+        String inHoa = str.toUpperCase();
+        String daoChuoi = new StringBuilder(str).reverse().toString();
+        boolean dungAlphabet = str.matches("[a-zA-Z]+");
+        System.out.println(inHoa);
+        System.out.println(daoChuoi);
+        System.out.println(dungAlphabet);
     }
 }

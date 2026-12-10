@@ -1,7 +1,7 @@
 # Đáp án và checklist
 Điền khuyết:1 ServerSocket/accept;2 writeUTF/flush/readUTF;3 start;4 receive;5 getAddress/getPort;6 b.length;7 readFully;8 0/n;9 202/job.id/queue;10 owner/session;11 kiểm tra/cập nhật/counter++;12 packetId (trong frameId)/seen/deadline.
 
-Đề1 câu1: TCP04 + vòng lặp TCP03 + NgayThang.parse/plusDays, catch input sai trảERROR, QUIT không response. ĐổiUDP theo bảng chuyển giao thức, thêm trạng thái khi cần. Tự chấm socket/handler1đ, protocol1đ, ngày hợp lệ1đ, loop/QUIT1đ, timeout/UDP1đ.
+Đề1 câu1: TCP04 + vòng lặp TCP03 + parse LocalDate/plusDays ngay trong run, catch input sai trảERROR, QUIT không response. ĐổiUDP theo bảng chuyển giao thức, thêm trạng thái khi cần. Tự chấm socket/handler1đ, protocol1đ, ngày hợp lệ1đ, loop/QUIT1đ, timeout/UDP1đ.
 
 Đề1 câu2: mô tả timeout/chiếm thread1đ; sơ đồ queue/worker1đ; submit trả sớm và overload1đ; state/result1đ; session+owner1đ. Source tham chiếu phần05, không join/get đợi hoàn thành.
 

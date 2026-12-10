@@ -1,7 +1,7 @@
 # Request/response một lần — P1
 
 ## Luồng và điều cần hiểu
-Client writeUTF → flush → readUTF. Server readUTF → solve → writeUTF → flush. Hai đầu không cùng bắt đầu bằng read. Chỉ thay solve để chuyển sang ngày tháng hoặc kiểm tra số.
+Client writeUTF → flush → readUTF. Server readUTF → xử lý ngay tại chỗ → writeUTF → flush. Hai đầu không cùng bắt đầu bằng read. Đổi đoạn xử lý nằm ngay sau readUTF khi chuyển sang ngày tháng hoặc kiểm tra số.
 
 ## Code và chạy
 [Server.java](Server.java), [Client.java](Client.java). Từ gốc repo, mở hai terminal:

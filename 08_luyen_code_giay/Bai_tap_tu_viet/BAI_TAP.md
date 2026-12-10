@@ -8,4 +8,4 @@
 7. 12 phút: gửi ảnh TCP có blacklist/handshake và cache chung.
 8. 10 phút: mô tả và code helper ghép UDP bỏ trùng; không vẽ frame thiếu.
 
-Sau mỗi bài, đối chiếu source đúng thư mục. Với bài1 dùng Chuoi.reverse thay solve, bài2 dùng NgayThang.congBayNgay, bài3 dùng SoNguyenTo.isPrime. Ghi những dòng phải nhìn đáp án vào danh sách cần luyện lại.
+Sau mỗi bài, đối chiếu source đúng thư mục. Bài1 viết new StringBuilder(str).reverse().toString() ngay tại chỗ; bài2 viết parse/plusDays tại chỗ; bài3 dùng vòng lặp thử chia ngay sau khi nhận số. Ghi những dòng phải nhìn đáp án vào danh sách cần luyện lại.

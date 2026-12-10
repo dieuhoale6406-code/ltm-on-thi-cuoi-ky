@@ -1,15 +1,19 @@
 import java.net.*;
-import java.nio.charset.StandardCharsets;
+
 public class Server {
-    static String solve(String s) { return Chuoi.solve(s); }
     public static void main(String[] args) throws Exception {
         try (DatagramSocket socket = new DatagramSocket(5555)) {
             while (true) {
                 DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
-                socket.receive(p);
-                String request = new String(p.getData(), p.getOffset(), p.getLength(), StandardCharsets.UTF_8);
-                byte[] reply = solve(request).getBytes(StandardCharsets.UTF_8);
-                socket.send(new DatagramPacket(reply, reply.length, p.getAddress(), p.getPort()));
+                socket.receive(p); // 1. Nhận gói.
+
+                String str = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                String ketQua = str.toUpperCase(); // 2. Xử lý ngay trong main.
+                byte[] data = ketQua.getBytes("UTF-8");
+
+                DatagramPacket reply = new DatagramPacket(data, data.length,
+                        p.getAddress(), p.getPort());
+                socket.send(reply); // 3. Trả về đúng máy/cổng vừa gửi.
             }
         }
     }

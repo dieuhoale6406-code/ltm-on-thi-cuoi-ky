@@ -1,5 +1,7 @@
 # Trạng thái kiểm tra
 
+Bản đơn giản hóa main/run được sửa theo yêu cầu mới: chỉ rà source/tài liệu; không biên dịch, không mở server, không chạy kiểm thử. Kết quả kiểm tra lịch sử bên dưới không phải xác nhận cho bản vừa sửa.
+
 Phần `05_he_thong_MVC/08_mvc_tcp_worker` được bổ sung sau đó theo yêu cầu học source: **không biên dịch, không chạy server, không chạy kiểm thử**. Các lệnh và đầu ra trong README là hướng dẫn/kết quả mong đợi.
 
 Theo yêu cầu người học, đã dừng chạy thử/biên dịch và ưu tiên bàn giao source để học. Không cần chạy kiểm thử để sử dụng cẩm nang hoặc HTML.

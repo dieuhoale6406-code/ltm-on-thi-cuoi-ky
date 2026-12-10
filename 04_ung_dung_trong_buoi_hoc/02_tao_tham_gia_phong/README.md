@@ -4,3 +4,6 @@ Lệnh đầu: CREATE p1, JOIN p1 hoặc WATCH p1. Chạy client mặc định t
 Map roomId → CaroRoom. `putIfAbsent` tránh tạo trùng. Mỗi phòng có board/turn/danh sách client riêng; khóa mỗi phòng để hai phòng không chặn nhau về nghiệp vụ. JOIN vào phòng đủ hai người trở thành người xem; WATCH luôn là người xem. Giới hạn 100 phòng, chưa tự xóa phòng trống; restart xóa RAM.
 
 Luyện: tạo p1/p2 và xác nhận nước ở p1 không xuất hiện ở p2. Tạo trùng bị ERROR, JOIN phòng chưa có bị ERROR. Code thiết kế từ đề: xác định Room, PlayerSession, GameState, command và response trước khi viết server.
+
+
+Bản đơn giản: main/run trong Server.java chứa trực tiếp TCP nhận lệnh/gửi phản hồi. Client.java có toàn bộ gửi bàn phím/nhận thông điệp trong main và run của thread nhận. Không gọi CaroConnection. CaroRoom.java ở cùng thư mục giữ luật và khóa của phòng.

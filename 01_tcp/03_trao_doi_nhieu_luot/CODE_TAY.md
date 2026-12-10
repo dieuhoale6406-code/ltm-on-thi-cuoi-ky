@@ -1,7 +1,51 @@
-# Khung viết tay: Nhiều lượt trên một kết nối
+# Bản trực tiếp để luyện viết tay
 
-Học [6 khung chuẩn](../../09_tra_cuu_nhanh/CAC_KHUNG_CODE_CAN_THUOC.md), rồi đối chiếu [Server](Server.java) và [Client](Client.java) của bài này.
+Server/Client dưới đây là code của chính bài này, không gọi solve/Chuoi/NgayThang. Bài đơn luồng ở main; bài nhiều client có Handler.run. Học từng phía, che source rồi viết lại. Giữ kiểu dữ liệu, thứ tự, độ dài và điều kiện dừng.
 
-Điểm riêng bắt buộc giữ: Tạo socket/stream bên ngoài vòng lặp. QUIT được gửi tới server nhưng không chờ phản hồi; cả hai cùng thoát. Bài này vẫn phục vụ từng phiên tuần tự, muốn nhiều client thì kết hợp bài 04.
+## Server.java
+```java
+import java.io.*;
+import java.net.*;
+public class Server {
+    public static void main(String[] args) throws Exception {
+        try (ServerSocket server = new ServerSocket(5000)) {
+            while (true) {
+                try (Socket s = server.accept()) {
+                    s.setSoTimeout(10000);
+                    DataInputStream in = new DataInputStream(s.getInputStream());
+                    DataOutputStream out = new DataOutputStream(s.getOutputStream());
+                    while (true) {
+                        String request = in.readUTF();
+                        if (request.equals("QUIT")) break;
+                        String ketQua = request.toUpperCase();
+                        out.writeUTF(ketQua);
+                        out.flush();
+                    }
+                } catch (IOException e) { System.out.println("Kết thúc phiên: " + e); }
+            }
+        }
+    }
+}
+```
 
-Mục tiêu: tự viết lại phần giao tiếp từ giấy trắng; không cần chép println chẩn đoán. Không bỏ close, điều kiện dừng, độ dài hoặc timeout nếu đề yêu cầu. Các helper được giải thích ở [hàm dùng chung](../../03_ham_xu_ly_dung_chung/README.md).
+## Client.java
+```java
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class Client {
+    public static void main(String[] args) throws Exception {
+        try (Socket s = new Socket("localhost", 5000)) {
+            DataInputStream in = new DataInputStream(s.getInputStream());
+            DataOutputStream out = new DataOutputStream(s.getOutputStream());
+            Scanner keyboard = new Scanner(System.in);
+            while (keyboard.hasNextLine()) {
+                String text = keyboard.nextLine();
+                out.writeUTF(text); out.flush();
+                if (text.equals("QUIT")) break; // QUIT không có phản hồi.
+                System.out.println(in.readUTF());
+            }
+        }
+    }
+}
+```

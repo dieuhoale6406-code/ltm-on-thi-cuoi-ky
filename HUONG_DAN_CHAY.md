@@ -1,5 +1,8 @@
 # Chạy nhanh — không cần build cả repo
 
+**Bản đơn giản:** TCP/UDP xử lý trực tiếp trong main; nhiều client trong run; không cần solve/Chuoi/NgayThang. Xem [cách học](CACH_HOC_BAN_DON_GIAN.md).
+
+
 ## Ôn ngay
 Nhấp đúp **on-luyen.html**. Không cần server, Java hoặc internet. Bấm “Chẩn đoán20 câu” hoặc xem “Tổng quan & chỗ hổng”. Tiến độ và code nháp lưu trong trình duyệt hiện tại. Cửa sổ riêng tư/chặn lưu trữ có thể không giữ tiến độ; dùng nút xuất nếu cần.
 

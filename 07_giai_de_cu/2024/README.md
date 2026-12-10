@@ -5,4 +5,4 @@ Tháng12: [TCP Server](livestream_tcp/Server.java), [Client](livestream_tcp/Clie
 
 Ca kiểm tra bắt buộc tự kể: hợp lệ; sai handshake; chưa xin phép; IP bị chặn; timeout; client rời bất ngờ; nhiều client; ảnh lớn; thiếu/trùng/sai thứ tự gói UDP. Chuyển giao thức phải đổi framing và quản lý peer, không chỉ tên lớp.
 
-Câu MVC/request lâu: phần05. Khi code GUI, network thread riêng, paintComponent chỉ vẽ ảnh đã có; không chặn EDT.
+Câu MVC/request lâu: phần05. Khi code GUI, network thread riêng, paint chỉ vẽ ảnh đã có; không chặn EDT.

@@ -1,8 +1,8 @@
-# Livestream UDP
-Handshake: “Xin phep xem livestream” → “Dong y”. Sau đó gửi “Nhan hinh anh”; server chỉ gửi khi peer đã đăng ký. Demo lưu IP+port để hai client cùng máy không bị nhập làm một; đề yêu cầu lưu riêng IP thì nêu sự khác biệt này. Phiên hết hạn sau 30s không request; không phải cơ chế xác thực danh tính an toàn.
+# Màn hình UDP — các bước hiện trực tiếp
+Server.java: main nhận lệnh/kiểm tra peer/chia gói/gửi. ChupManHinh.run chụp chung, resize640×360 và nénJPEG. KhungHinh chỉ giữ id+byte[] để không lẫn frame. Không gọi FramePackets hay ScreenFrames.
 
-Ảnh nhỏ JPEG 640×360 từ producer chung, chia bằng FramePackets. Client ghép theo frameId + packetId, bỏ trùng và frame cũ, chỉ vẽ frame đầy đủ. Không có frame hoàn chỉnh trong 10s thì kết thúc. Frame thiếu bỏ để giữ độ trễ thấp, không gửi lại mọi gói ảnh. `CHUNK=1000` là lựa chọn demo để hạn chế IP fragmentation ở mạng thông thường, không phải bảo đảm mọi MTU.
+Client.java: main tạo GUI/thread; run gửi xin phép, nhận “Dong y”, rồi yêu cầu ảnh, đọc header, ghép theoindex, seen bỏ trùng; paint vẽ ảnh hoàn chỉnh. Header20 byte gồm frameId(long), frameLength(int), index(int), count(int). Payload1000 byte; ByteBuffer là lớp chuẩn Java đọc/ghi số vào mảng, không phải helper tự tạo.
 
-Các ca thử: chưa xin phép không có ảnh; đủ gói có ảnh; đảo/trùng gói dùng demo UDP bài05; thiếu gói giữ ảnh trước rồi chờ frame tiếp; server tắt sẽ timeout. Một receive timeout ngắn 100ms giúp client gửi yêu cầu frame kế tiếp, còn deadline 10s quyết định kết thúc.
+Phiên theo IP+port, expire30s, tối đa1000. Thiếu gói quá1s bỏ frame; không có ảnh hoàn chỉnh10s dừng. FrameId tăng trong một lần chạy server. CHUNK1000 giúp hạn chế fragmentation ở mạng thông thường, không bảo đảm mọi MTU. Chỉ công bố ảnh đủ gói; không vẽ buffer thiếu.
 
-Giới hạn: xử lý gửi một batch tuần tự, chưa là media server chịu tải. frameId tăng trong một lần chạy server; restart cần tạo lại client. Ảnh không vượt giới hạn 2MB của assembler.
+Chạy Server/Client bằng tools/run.ps1. Source ở ngay bài; tham khảo [demo ghép gói trong main](../../02_udp/05_danh_so_chia_ghep_goi/Client.java) trước nếu phần GUI làm khó đọc.

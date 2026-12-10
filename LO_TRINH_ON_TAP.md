@@ -1,5 +1,8 @@
 # Lộ trình 1 ngày: 8 giờ học tập trung, có nghỉ
 
+**Bản đơn giản:** TCP/UDP xử lý trực tiếp trong main; nhiều client trong run; không cần solve/Chuoi/NgayThang. Xem [cách học](CACH_HOC_BAN_DON_GIAN.md).
+
+
 Cập nhật phần MVC: dùng [ví dụ BO mở thread gửi TCP sang Worker](05_he_thong_MVC/08_mvc_tcp_worker/README.md) làm bài chính trong80 phút dành cho hệ thống. Đọc [cách ôn theo lời thầy](05_he_thong_MVC/ON_THEO_DUNG_LOI_THAY.md); queue/session là phần bổ trợ, không học lại thành nhiều hệ thống rời.
 
 Nếu còn ít hơn 8 giờ: ưu tiên các hàng P1; dành thời gian tự viết, không chỉ đọc.
@@ -11,7 +14,7 @@ Nếu còn ít hơn 8 giờ: ưu tiên các hàng P1; dành thời gian tự vi�
 | 50 phút P1 | UDP bài 01, 02; chuyển TCP ↔ UDP | Tự viết request/response, trả đúng port, UTF-8 đúng byte |
 | 30 phút P1 | Đọc đủ byte, file TCP, timeout | Viết vòng lặp nhận đủ; phân biệt EOF và timeout |
 | 80 phút P1 | MVC, tác vụ lâu, queue/worker, polling, session | Vẽ luồng và viết câu trả lời 10 dòng |
-| 40 phút P2 | Ngày tháng, chuỗi, số nguyên tố | Thay `solve()` mà không sửa khung mạng |
+| 40 phút P2 | Ngày tháng, chuỗi, số nguyên tố | Đổi đoạn xử lý ngay sau khi nhận dữ liệu, giữ khung mạng |
 | 50 phút P2 | Livestream TCP và UDP | Giải thích cache chung, frameId, packetId, bỏ frame thiếu |
 | 30 phút P2 | Caro, phòng, khóa dữ liệu | Viết kiểm tra quyền/lượt/ô trống trong một vùng khóa |
 | 60 phút | Làm đề thử 1 trên giấy, không xem đáp án | Hoàn thành đủ hai phần |
@@ -27,4 +30,4 @@ Tổng 480 phút học. Sau mỗi 45–60 phút nghỉ 5–10 phút, ăn và ng�
 4. So checklist trong 3 phút; khoanh lỗi và viết lại chính đoạn đó.
 
 ## Khi bị bí trong phòng thi
-Viết trước: cổng/host, loại socket, thông điệp request/response, thứ tự gửi nhận, vòng lặp và điều kiện dừng. Tách `solve(input)` để có điểm phần giao tiếp. Với câu hệ thống, vẽ controller → queue → worker → result store và client → status; sau đó code đúng module được hỏi.
+Viết trước: cổng/host, loại socket, thông điệp request/response, thứ tự gửi nhận, vòng lặp và điều kiện dừng. Viết nhận → xử lý → gửi ngay trong main (hoặc run nếu nhiều client); xử lý chưa xong thì ghi rõ phần giả định. Với câu hệ thống, vẽ controller → queue → worker → result store và client → status; sau đó code đúng module được hỏi.

@@ -1,7 +1,45 @@
-# Khung viết tay: Request/response một lần
+# Bản trực tiếp để luyện viết tay
 
-Học [6 khung chuẩn](../../09_tra_cuu_nhanh/CAC_KHUNG_CODE_CAN_THUOC.md), rồi đối chiếu [Server](Server.java) và [Client](Client.java) của bài này.
+Server/Client dưới đây là code của chính bài này, không gọi solve/Chuoi/NgayThang. Bài đơn luồng ở main; bài nhiều client có Handler.run. Học từng phía, che source rồi viết lại. Giữ kiểu dữ liệu, thứ tự, độ dài và điều kiện dừng.
 
-Điểm riêng bắt buộc giữ: Client writeUTF → flush → readUTF. Server readUTF → solve → writeUTF → flush. Hai đầu không cùng bắt đầu bằng read. Chỉ thay solve để chuyển sang ngày tháng hoặc kiểm tra số.
+## Server.java
+```java
+import java.io.*;
+import java.net.*;
 
-Mục tiêu: tự viết lại phần giao tiếp từ giấy trắng; không cần chép println chẩn đoán. Không bỏ close, điều kiện dừng, độ dài hoặc timeout nếu đề yêu cầu. Các helper được giải thích ở [hàm dùng chung](../../03_ham_xu_ly_dung_chung/README.md).
+public class Server {
+    public static void main(String[] args) throws Exception {
+        ServerSocket server = new ServerSocket(5000);
+        while (true) {
+            try (Socket s = server.accept()) {
+                DataInputStream in = new DataInputStream(s.getInputStream());
+                DataOutputStream out = new DataOutputStream(s.getOutputStream());
+
+                String str = in.readUTF();       // 1. Nhận chuỗi.
+                String ketQua = str.toUpperCase(); // 2. Xử lý ngay tại đây.
+                out.writeUTF(ketQua);            // 3. Gửi kết quả.
+                out.flush();
+            } catch (IOException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+}
+```
+
+## Client.java
+```java
+import java.io.*;
+import java.net.*;
+public class Client {
+    public static void main(String[] args) throws Exception {
+        try (Socket s = new Socket("localhost", 5000)) {
+            DataInputStream in = new DataInputStream(s.getInputStream());
+            DataOutputStream out = new DataOutputStream(s.getOutputStream());
+            out.writeUTF(args.length == 0 ? "xin chao" : args[0]);
+            out.flush();
+            System.out.println(in.readUTF());
+        }
+    }
+}
+```

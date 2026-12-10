@@ -16,7 +16,7 @@ public class Jobs implements AutoCloseable {
         try { pool.execute(() -> {
             job.state = "RUNNING";
             try {
-                Thread.sleep(1500); job.result = input.toUpperCase(Locale.ROOT); job.state = "DONE";
+                Thread.sleep(1500); job.result = input.toUpperCase(); job.state = "DONE";
             } catch (InterruptedException e) { job.state = "FAILED"; Thread.currentThread().interrupt(); }
               catch (RuntimeException e) { job.state = "FAILED"; }
         }); } catch (RejectedExecutionException e) { data.remove(job.id); throw e; }

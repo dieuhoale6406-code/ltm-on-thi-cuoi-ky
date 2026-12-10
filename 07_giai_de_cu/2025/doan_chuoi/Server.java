@@ -5,11 +5,16 @@ public class Server {
     public static void main(String[] args) throws Exception {
         try (ServerSocket server=new ServerSocket(5000)) {
             while (true) {
-                Socket s=server.accept(); new Thread(() -> serve(s)).start();
+                Socket s=server.accept(); new XuLy(s).start();
             }
         }
     }
-    static void serve(Socket socket) {
+}
+
+class XuLy extends Thread {
+    Socket socket;
+    XuLy(Socket socket) { this.socket = socket; }
+    public void run() {
         try (Socket s=socket) {
             s.setSoTimeout(10000);
             DataInputStream in=new DataInputStream(s.getInputStream());
@@ -19,7 +24,7 @@ public class Server {
             for(int i=0;i<30;i++) secret.append(alphabet.charAt(random.nextInt(52)));
             while(true) {
                 String guess=in.readUTF(), reply;
-                if (!Chuoi.alphabet(guess)) reply="Khong dung dinh dang";
+                if (!guess.matches("[a-zA-Z]+")) reply="Khong dung dinh dang";
                 else {
                     int c=guess.compareTo(secret.toString());
                     reply=c==0 ? "Chuc mung vi da doan dung" : c>0 ? ">" : "<";

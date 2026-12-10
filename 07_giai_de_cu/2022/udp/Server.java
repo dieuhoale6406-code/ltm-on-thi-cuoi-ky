@@ -1,15 +1,40 @@
 import java.net.*;
-import java.nio.charset.StandardCharsets;
+import java.time.*;
+import java.time.format.*;
+
 public class Server {
-    static String solve(String s) { return NgayThang.ngayTuyetVoi(s); }
     public static void main(String[] args) throws Exception {
         try (DatagramSocket socket = new DatagramSocket(5555)) {
             while (true) {
                 DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
-                socket.receive(p);
-                String request = new String(p.getData(), p.getOffset(), p.getLength(), StandardCharsets.UTF_8);
-                byte[] reply = solve(request).getBytes(StandardCharsets.UTF_8);
-                socket.send(new DatagramPacket(reply, reply.length, p.getAddress(), p.getPort()));
+                socket.receive(p); // 1. Nhận gói.
+
+                String str = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                String ketQua;
+            DateTimeFormatter f = DateTimeFormatter
+                    .ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+            try {
+                if (!str.matches("\\d{2}/\\d{2}/\\d{4}")) throw new IllegalArgumentException();
+                LocalDate ngay = LocalDate.parse(str, f);
+                if (ngay.getYear() < 1) throw new IllegalArgumentException();
+                int[] a = {ngay.getDayOfMonth(), ngay.getMonthValue(), ngay.getYear()};
+                boolean tatCaNguyenTo = true;
+                for (int n : a) {
+                    if (n < 2) tatCaNguyenTo = false;
+                    for (int i = 2; i <= n / i; i++) {
+                        if (n % i == 0) { tatCaNguyenTo = false; break; }
+                    }
+                }
+                if (tatCaNguyenTo) ketQua = "Day la 1 ngay tuyet voi";
+                else ketQua = "Ngay binh thuong";
+            } catch (RuntimeException e) {
+                ketQua = "Khong dung dinh dang";
+            }
+                byte[] data = ketQua.getBytes("UTF-8");
+
+                DatagramPacket reply = new DatagramPacket(data, data.length,
+                        p.getAddress(), p.getPort());
+                socket.send(reply); // 3. Trả về đúng máy/cổng vừa gửi.
             }
         }
     }

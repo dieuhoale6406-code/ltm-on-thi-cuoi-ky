@@ -3,14 +3,22 @@ import java.net.*;
 import java.math.BigInteger;
 public class Client {
     public static void main(String[] args) throws Exception {
-        BigInteger lo=BigInteger.ZERO, hi=TimKiem_va_GoiY.MAX;
+        BigInteger lo=BigInteger.ZERO, hi=BigInteger.valueOf(52).pow(30).subtract(BigInteger.ONE);
         try(Socket s=new Socket("localhost",5000)) {
             s.setSoTimeout(1000);
             DataInputStream in=new DataInputStream(s.getInputStream());
             DataOutputStream out=new DataOutputStream(s.getOutputStream());
             while(lo.compareTo(hi)<=0) {
-                BigInteger mid=TimKiem_va_GoiY.middle(lo,hi);
-                String guess=TimKiem_va_GoiY.decode(mid);
+                BigInteger mid=lo.add(hi).divide(BigInteger.valueOf(2));
+                String alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+                char[] chars=new char[30];
+                BigInteger value=mid;
+                for(int i=29;i>=0;i--) {
+                    BigInteger[] parts=value.divideAndRemainder(BigInteger.valueOf(52));
+                    chars[i]=alphabet.charAt(parts[1].intValue());
+                    value=parts[0];
+                }
+                String guess=new String(chars);
                 System.out.println("Gợi ý/gửi: "+guess);
                 out.writeUTF(guess); out.flush();
                 String reply=in.readUTF();

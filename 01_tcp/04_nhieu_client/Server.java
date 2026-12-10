@@ -18,7 +18,10 @@ class Handler extends Thread {
             s.setSoTimeout(10000);
             DataInputStream in = new DataInputStream(s.getInputStream());
             DataOutputStream out = new DataOutputStream(s.getOutputStream());
-            out.writeUTF(Chuoi.solve(in.readUTF())); out.flush();
+            String str = in.readUTF();
+            String ketQua = str.toUpperCase();
+            out.writeUTF(ketQua);
+            out.flush();
         } catch (IOException e) { System.out.println("Client rời đi: " + e.getMessage()); }
     }
 }

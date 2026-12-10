@@ -1,3 +1,6 @@
+# Bản đơn giản theo cách viết của lớp
+TCP gửi/nhận nằm ngay trong run của thread BO; WorkerServer dùng main + XuLyWorker.run, không có handle/serve riêng. TCPWorkerClient.java chỉ là chương trình main tham khảo, BO không gọi lớp này. Model.solve giữ vì đề đang hỏi hàm nghiệp vụ lớn trong Model.
+
 # Ví dụ đầy đủ: MVC → BO mở thread → TCP Worker
 
 **Đây là ví dụ nên ưu tiên cho hai lời dặn của thầy.** Chỉ học một bài toán: nhận số n, giả lập xử lý lớn rồi trả n². Giữ nguyên kiến trúc khi thay n² bằng chuyển video, kiểm tra đạo văn hoặc giải bài toán lớn.
@@ -10,7 +13,7 @@ Không cần biên dịch/chạy để học. Ví dụ này được bổ sung t
 |---|---|
 | Model chạy vài phút: hiện tượng gì? | Request chờ lâu, có thể timeout; thread request bị giữ. Nhiều request có thể cạn tài nguyên tùy tải. |
 | Cải thiện có code | BO mở thread nền, trả jobId sớm; xử lý xong lưu kết quả; client gửi request mới để xem. |
-| Tách sang máy con Worker | Thread nền trong BO làm TCP Client, gửi input sang Worker TCP Server; worker chạy Model.solve. |
+| Tách sang máy con Worker | Thread nền trong BO có đoạn TCP Client trực tiếp, gửi input sang Worker TCP Server; worker chạy Model.solve. |
 | Vẽ luồng | Vẽ các bước submit, gửi TCP, nhận kết quả, lưu trạng thái và tra cứu. |
 | Deployment | Vẽ Browser/Web Server/Worker1/Worker2 nằm ở đâu; ghi HTTP8080, TCP6001/6002. |
 | Code một module | Chỉ viết phần được hỏi: Controller, BO, TCP Client, Worker hoặc status. Nêu hợp đồng với module khác. |
@@ -21,7 +24,7 @@ Không cần biên dịch/chạy để học. Ví dụ này được bổ sung t
 
 1. [Model.java](Model.java): nghiệp vụ giả lập tốn3s. Đọc trong1 phút.
 2. [WorkerServer.java](WorkerServer.java): nhận long n → solve → gửi boolean thành công + long kết quả. Khoảng5 phút.
-3. [TCPWorkerClient.java](TCPWorkerClient.java): kết nối worker, gửi n, chờ kết quả. Khoảng5 phút.
+3. [TCPWorkerClient.java](TCPWorkerClient.java): ví dụ TCP riêng, toàn bộ trong main. Đoạn tương tự đã viết trực tiếp trong thread của BO, không có hàm solve bọc kết nối. Khoảng5 phút.
 4. [BO.java](BO.java): tạo job, chọn worker, start thread nền, trả job ngay. **Phần quan trọng nhất**, khoảng10 phút.
 5. [Controller.java](Controller.java): POST gọi BO; GET chỉ hỏi trạng thái. Khoảng5 phút.
 6. [Job.java](Job.java), [View.java](View.java), [WebMain.java](WebMain.java): dữ liệu, giao diện và khởi tạo. Khoảng4 phút; không cần thuộc HTML.
@@ -96,7 +99,7 @@ flowchart LR
 
 ## 5. Model có phải chỉ là database không?
 
-Không. Model/lớp nghiệp vụ có thể có tính toán, thao tác file hoặc truy cập DB. Trong ví dụ: Job là dữ liệu; BO điều phối; Model.solve là hàm xử lý lớn nằm trên worker. Nếu dùng cách đặt tên BO/DAO/Bean trong môn học: Job tương ứng Bean; BO là nghiệp vụ/điều phối; kho jobs có thể đổi thành DAO lưu DB. Không cần thêm DB để hiểu luồng này.
+Không. Model/lớp nghiệp vụ có thể có tính toán, thao tác file hoặc truy cập DB. Trong ví dụ: Job là dữ liệu; BO điều phối; Model.solve là hàm xử lý lớn nằm trên worker; đây là phần nghiệp vụ thực sự của mô hình MVC, không phải hàm bọc in hoa của bài TCP/UDP. Nếu dùng cách đặt tên BO/DAO/Bean trong môn học: Job tương ứng Bean; BO là nghiệp vụ/điều phối; kho jobs có thể đổi thành DAO lưu DB. Không cần thêm DB để hiểu luồng này.
 
 ## 6. Phần trước tối ưu khác gì?
 
@@ -115,7 +118,7 @@ response.setStatus(202);
 response.getWriter().print(job.id);
 ```
 
-Phần chờ kết quả chuyển vào **thread nền của BO**. Nếu chỉ gọi TCPWorkerClient.solve ngay trong Controller, request vẫn chờ. Nếu mở thread rồi join/get ngay trong Controller/BO.submit, request cũng vẫn chờ.
+Phần chờ kết quả chuyển vào **thread nền của BO**. Nếu đặt đoạn TCP connect/gửi/nhận ngay trong Controller rồi chờ worker, request vẫn chờ. Nếu mở thread rồi join/get ngay trong Controller/BO.submit, request cũng vẫn chờ.
 
 ## 7. Vì sao dùng JDK HTTP thay Servlet/JSP trong bản này?
 
@@ -136,7 +139,7 @@ Không đọc result bằng readUTF nếu worker ghi long. close sau một job. 
 ## 9. Những giới hạn cần hiểu khi giải thích
 
 - Demo giải bài toán một người dùng; chưa có đăng nhập/owner. Nếu đề yêu cầu kết quả cá nhân, thêm owner lấy từ session và find(id,owner); không lấy owner từ form. Bản Servlet có session trong [phần trước](../web-servlet/README.md).
-- BO giữ tối đa100 job trong RAM, tối đa4 việc đang chạy. Không có queue ở bản này: hết chỗ báo503. Nếu đề hỏi hàng đợi, thay cách tạo thread bằng pool có bounded queue như [JobService](../03_hang_doi_worker_jobId/JobService.java), còn thân công việc vẫn gọi TCPWorkerClient.
+- BO giữ tối đa100 job trong RAM, tối đa4 việc đang chạy. Không có queue ở bản này: hết chỗ báo503. Nếu đề hỏi hàng đợi, thay cách tạo thread bằng pool có bounded queue như [JobService](../03_hang_doi_worker_jobId/JobService.java), còn thân công việc vẫn chứa đoạn TCP gửi/nhận trực tiếp.
 - Worker được chọn mà không kết nối được/không trả kết quả đúng hạn →FAILED. Không tự chuyển sang worker khác vì timeout không chứng minh việc chưa được thực hiện; với thao tác ghi dữ liệu, retry cần requestId/idempotency.
 - TCP client đọc timeout10s phù hợp demo solve3s. Nếu giả lập3 phút, sửa Model.sleep và tăng read timeout, ví dụ240000ms. Việc này dành cho **kết nối BO–worker**, không bắt request browser chờ3 phút.
 - setSoTimeout áp dụng mỗi lần đọc socket; không tự hủy Model.solve. Worker có thể vẫn chạy nếu BO đã timeout. Chưa có cancel hay deadline xuyên toàn hệ thống.

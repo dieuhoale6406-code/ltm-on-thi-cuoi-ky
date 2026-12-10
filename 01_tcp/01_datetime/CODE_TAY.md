@@ -1,7 +1,38 @@
-# Khung viết tay: DateTime: server gửi trước
+# Bản trực tiếp để luyện viết tay
 
-Học [6 khung chuẩn](../../09_tra_cuu_nhanh/CAC_KHUNG_CODE_CAN_THUOC.md), rồi đối chiếu [Server](Server.java) và [Client](Client.java) của bài này.
+Server/Client dưới đây là code của chính bài này, không gọi solve/Chuoi/NgayThang. Bài đơn luồng ở main; bài nhiều client có Handler.run. Học từng phía, che source rồi viết lại. Giữ kiểu dữ liệu, thứ tự, độ dài và điều kiện dừng.
 
-Điểm riêng bắt buộc giữ: Server accept → gửi thời gian → đóng. Client kết nối → đọc → đóng. Không thêm một lệnh đọc request ở server vì client bài này không gửi request.
+## Server.java
+```java
+import java.io.*;
+import java.net.*;
+import java.time.*;
+public class Server {
+    public static void main(String[] args) throws Exception {
+        try (ServerSocket server = new ServerSocket(5000)) {
+            System.out.println("TCP 5000: chờ client");
+            while (true) {
+                try (Socket s = server.accept()) {
+                    DataOutputStream out = new DataOutputStream(s.getOutputStream());
+                    out.writeUTF(LocalDateTime.now().toString());
+                    out.flush();
+                } catch (IOException e) { System.out.println(e.getMessage()); }
+            }
+        }
+    }
+}
+```
 
-Mục tiêu: tự viết lại phần giao tiếp từ giấy trắng; không cần chép println chẩn đoán. Không bỏ close, điều kiện dừng, độ dài hoặc timeout nếu đề yêu cầu. Các helper được giải thích ở [hàm dùng chung](../../03_ham_xu_ly_dung_chung/README.md).
+## Client.java
+```java
+import java.io.*;
+import java.net.*;
+public class Client {
+    public static void main(String[] args) throws Exception {
+        try (Socket s = new Socket("localhost", 5000)) {
+            DataInputStream in = new DataInputStream(s.getInputStream());
+            System.out.println(in.readUTF());
+        }
+    }
+}
+```

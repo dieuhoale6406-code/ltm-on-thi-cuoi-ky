@@ -1,7 +1,57 @@
-# Khung viết tay: Truyền file nhị phân
+# Bản trực tiếp để luyện viết tay
 
-Học [6 khung chuẩn](../../09_tra_cuu_nhanh/CAC_KHUNG_CODE_CAN_THUOC.md), rồi đối chiếu [Server](Server.java) và [Client](Client.java) của bài này.
+Server/Client dưới đây là code của chính bài này, không gọi solve/Chuoi/NgayThang. Bài đơn luồng ở main; bài nhiều client có Handler.run. Học từng phía, che source rồi viết lại. Giữ kiểu dữ liệu, thứ tự, độ dài và điều kiện dừng.
 
-Điểm riêng bắt buộc giữ: Giao thức long độ dài + đúng N byte. Vòng lặp đọc mỗi lần tối đa min(buffer.length,remaining). Ghi đúng n byte vừa đọc; trừ remaining. File nguồn phải ổn định khi truyền.
+## Server.java
+```java
+import java.io.*;
+import java.net.*;
+import java.nio.file.*;
+public class Server {
+    public static void main(String[] args) throws Exception {
+        if (args.length == 0) { System.out.println("Server <đường-dẫn-file>"); return; }
+        Path file = Path.of(args[0]);
+        try (ServerSocket server = new ServerSocket(5000)) {
+            while (true) {
+                try (Socket s = server.accept(); InputStream fileIn = Files.newInputStream(file)) {
+                    DataOutputStream out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream()));
+                    long remaining = Files.size(file);
+                    out.writeLong(remaining); // Giao thức: long độ dài + đúng số byte.
+                    byte[] buffer = new byte[4096];
+                    while (remaining > 0) {
+                        int n = fileIn.read(buffer, 0, (int)Math.min(buffer.length, remaining));
+                        if (n < 0) throw new EOFException("File bị thay đổi khi truyền");
+                        out.write(buffer, 0, n); remaining -= n;
+                    }
+                    out.flush();
+                } catch (IOException e) { System.out.println(e.getMessage()); }
+            }
+        }
+    }
+}
+```
 
-Mục tiêu: tự viết lại phần giao tiếp từ giấy trắng; không cần chép println chẩn đoán. Không bỏ close, điều kiện dừng, độ dài hoặc timeout nếu đề yêu cầu. Các helper được giải thích ở [hàm dùng chung](../../03_ham_xu_ly_dung_chung/README.md).
+## Client.java
+```java
+import java.io.*;
+import java.net.*;
+import java.nio.file.*;
+public class Client {
+    public static void main(String[] args) throws Exception {
+        Path target = Path.of(args.length == 0 ? "received-file.bin" : args[0]);
+        try (Socket s = new Socket("localhost", 5000);
+             OutputStream fileOut = Files.newOutputStream(target)) {
+            DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream()));
+            long left = in.readLong();
+            if (left < 0) throw new IOException("Độ dài không hợp lệ");
+            byte[] buffer = new byte[4096];
+            while (left > 0) {
+                int n = in.read(buffer, 0, (int)Math.min(left, buffer.length));
+                if (n == -1) throw new EOFException("Thiếu dữ liệu");
+                fileOut.write(buffer, 0, n); left -= n;
+            }
+            System.out.println("Đã nhận đủ file");
+        }
+    }
+}
+```

@@ -16,7 +16,8 @@ public class JobService implements AutoCloseable {
         try { pool.execute(() -> {
             job.state = "RUNNING";
             try {
-                job.result = solve(input); // Chỉ truyền dữ liệu đã chép, không giữ request/response.
+                Thread.sleep(1500); // Giả lập xử lý lâu.
+                job.result = input.toUpperCase();
                 job.state = "DONE";       // Ghi result trước khi báo DONE.
             } catch (Exception e) {
                 job.result = "Xu ly that bai"; job.state = "FAILED";
@@ -24,10 +25,6 @@ public class JobService implements AutoCloseable {
             }
         }); } catch (RejectedExecutionException e) { jobs.remove(job.id); throw e; }
         return job;
-    }
-    static String solve(String input) throws InterruptedException {
-        Thread.sleep(1500); // Giả lập hàm model tốn vài phút; demo rút còn 1.5s.
-        return input.toUpperCase(Locale.ROOT);
     }
     public Job find(String id, String owner) {
         Job job = jobs.get(id);

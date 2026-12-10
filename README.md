@@ -1,5 +1,8 @@
 # Cẩm nang Lập trình mạng: ôn trong 1 ngày
 
+**Bản đơn giản:** TCP/UDP xử lý trực tiếp trong main; nhiều client trong run; không cần solve/Chuoi/NgayThang. Xem [cách học](CACH_HOC_BAN_DON_GIAN.md).
+
+
 **Mở [on-luyen.html](on-luyen.html) bằng trình duyệt ngay.** Trang chạy offline, không cần cài thư viện. Làm chẩn đoán trước, học các mục còn yếu, rồi viết lại code trên giấy. [Lộ trình 1 ngày](LO_TRINH_ON_TAP.md) là điểm bắt đầu khi đọc tài liệu.
 
 **Câu hệ thống MVC theo lời dặn mới:** [Ôn đúng trọng tâm](05_he_thong_MVC/ON_THEO_DUNG_LOI_THAY.md) · [Code đầy đủ BO mở thread + TCP Worker, kèm luồng/deployment](05_he_thong_MVC/08_mvc_tcp_worker/README.md) · [Code viết tay](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md).
@@ -23,9 +26,9 @@ Terminal thứ hai:
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/run.ps1 -Example 01_tcp/02_gui_chuoi_nhan_ket_qua -Main Client
 ```
-Script tự biên dịch cả các helper cần dùng. TCP dùng cổng 5000, UDP và màn hình dùng 5555, caro dùng 4567, HTTP demo dùng 8080. Dừng bài cũ bằng Ctrl+C trước khi chạy bài cùng cổng. Cả hai phía mặc định chạy trên máy này (`localhost`). Muốn chạy hai máy, sửa host ở client và cho phép cổng server qua firewall trong LAN.
+Script biên dịch bài được chọn. TCP/UDP cơ bản tự chứa code, không cần lớp helper. TCP dùng cổng 5000, UDP và màn hình dùng 5555, caro dùng 4567, HTTP demo dùng 8080. Dừng bài cũ bằng Ctrl+C trước khi chạy bài cùng cổng. Cả hai phía mặc định chạy trên máy này (`localhost`). Muốn chạy hai máy, sửa host ở client và cho phép cổng server qua firewall trong LAN.
 
-Không dùng script? Ví dụ cơ bản không gọi helper:
+Không dùng script? Bài cơ bản biên dịch ngay tại thư mục bài:
 ```powershell
 cd 01_tcp/01_datetime
 javac -encoding UTF-8 --release 17 Server.java Client.java
@@ -50,7 +53,7 @@ java Server
 - Code viết tay bỏ phần giao diện khi đề không hỏi; giữ imports, giao thức, điều kiện dừng, đóng tài nguyên. Không bỏ các điều kiện quyết định tính đúng.
 - `CODE_TAY.md` ghi rõ khi là đoạn trích, phần nào cần đặt vào lớp/hàm; không đánh đồng snippet với chương trình độc lập.
 - Bản chạy được vẫn là ví dụ học tập: dữ liệu job/phòng ở RAM, mất khi tắt server. Giới hạn cụ thể nằm trong từng bài.
-- Kiểm tra bằng `python tools/check.py`; báo cáo kiểm tra thực tế ở [KIEM_THU.md](KIEM_THU.md).
+- Script `tools/check.py` là tùy chọn, không cần chạy để học. Bản sửa main/run chưa biên dịch/chạy thử theo yêu cầu; xem [KIEM_THU.md](KIEM_THU.md).
 
 ## Nguồn và phạm vi
 Đối chiếu bảng code lớp “2415 Lập trình mạng”, tab “Nội dung” (buổi 2–12), code Java trong workspace, đề được cung cấp từ 2021–2025 và slide môn học. Bám thông báo hiện tại: **thi code giấy TCP/UDP + câu hệ thống**. Quy định được dùng tài liệu trong đề cũ không thay thế quy định thi hiện tại.

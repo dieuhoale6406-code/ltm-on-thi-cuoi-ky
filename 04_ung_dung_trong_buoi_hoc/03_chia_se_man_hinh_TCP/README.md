@@ -1,8 +1,8 @@
-# Livestream TCP
-Giao thức: client gửi UTF “Please livestream”, nhận UTF “OK”; lặp gửi UTF “Get Video”, nhận int độ dài + byte[] JPEG. Sai handshake trả DENY; IP trong blacklist đóng ngay; client timeout 10s. Server xử lý mỗi client một thread. Không lưu danh sách socket toàn cục nên khi handler kết thúc try sẽ dọn kết nối.
+# Màn hình TCP — code gửi/nhận ngay trong main/run
+Server.java có ba phần trong cùng file: main accept và kiểm tra blacklist; ChupManHinh.run chụp/nén JPEG dùng chung; XuLy.run nhận handshake/lệnh và gửi length+byte. Không gọi ScreenFrames hoặc hàm serve.
 
-`ScreenFrames` có đúng một producer chụp/nén ảnh chung khoảng 10 FPS, công bố snapshot volatile. Mỗi handler đọc tham chiếu snapshot một lần, tránh lấy độ dài frame A rồi payload frame B. `ScreenView` dùng paintComponent(Graphics); network/decode ngoài EDT, cập nhật ảnh bằng invokeLater. GUI không gọi receive/read trong paint.
+Giao thức: “Please livestream”→“OK”; “Get Video”→int length+byte[] JPEG. Sai handshake trảDENY. Blacklist chặn hai IP ví dụ. read timeout10s; client rời đi thì handler đóng socket.
 
-Chạy bằng tools/run.ps1 với đường dẫn thư mục này. Cần desktop có thể chụp màn hình; headless không có ảnh. Thử nhiều client, chặn localhost tạm trong BLACKLIST, gửi sai lệnh, tắt client, dừng server. Nguồn ảnh là màn hình thật của máy chạy server.
+Client.java có main tạo cửa sổ và thread mạng; run đọc/ghép ảnh bằng readFully; paint chỉ vẽ ảnh đã có. main tạo GUI trên EDT; xử lý mạng ngoài EDT. Giữ một tham chiếu `byte[] anh = Server.anhMoi` khi gửi để length/payload cùng frame. Producer chụp một lần mỗi100ms cho mọi client.
 
-Giới hạn: read timeout là mỗi thao tác đọc, không phải tổng deadline và không bảo vệ write bị chặn. Snapshot ở RAM; server demo không có xác thực người dùng, TLS hoặc mã hóa video liên frame.
+Chạy Server/Client bằng tools/run.ps1, cần desktop chụp được màn hình. Không dùng lại tên helper trong thư mục03. Giới hạn: demo thread/client, chưa giới hạn write bị chặn; ảnh JPEG độc lập, không phải codec video.

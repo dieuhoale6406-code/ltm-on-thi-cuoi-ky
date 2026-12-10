@@ -2,7 +2,7 @@
 | Từ khóa trong đề | Khung |
 |---|---|
 | ngày hệ thống, gửi giờ | TCP01 |
-| chuỗi/số/ngày, gửi một lần | TCP02 + solve |
+| chuỗi/số/ngày, gửi một lần | TCP02 + đoạn xử lý trực tiếp |
 | “lặp”, “đoán”, “đến khi đúng” | TCP03 + điều kiện dừng |
 | “mỗi kết nối một luồng” | TCP04 |
 | file/ảnh/mảng byte | độ dài + readFully/buffer |

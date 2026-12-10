@@ -13,7 +13,9 @@ def compile_all():
     dirs=sorted({p.parent for p in R.rglob('*.java') if 'build' not in p.parts and 'web-servlet' not in p.parts})
     for directory in dirs:
         key=directory.relative_to(R).as_posix(); out=BUILD/key.replace('/','_'); out.mkdir(exist_ok=True)
-        sources=sorted(set(COMMON+list(directory.glob('*.java'))))
+        local_sources=list(directory.glob('*.java'))
+        local_names={p.name for p in local_sources}
+        sources=sorted(set([p for p in COMMON if p.name not in local_names]+local_sources))
         run(['javac','-encoding','UTF-8','--release','17','-d',out,*sources]); outputs[key]=out
     print(f'PASS: compile {len(dirs)} source groups',flush=True)
 @contextlib.contextmanager

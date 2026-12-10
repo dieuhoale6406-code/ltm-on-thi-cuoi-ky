@@ -3,4 +3,4 @@ Source [TCP](tcp/Server.java), [UDP](udp/Server.java), mỗi thư mục có Clie
 
 Giữ khung nhiều client cho TCP. UDP demo nhận/xử lý ngắn tuần tự nhưng vẫn trả đúng peer; nếu phải xử lý lâu, copy payload/peer sang worker, không để thread khác dùng buffer đang bị tái sử dụng.
 
-Luyện: tự thay solve trong cả hai giao thức; che code lớp SoNguyenTo và viết vòng i<=n/i để tránh tràn i*i khi miền lớn.
+Luyện: sửa trực tiếp đoạn xử lý sau readUTF/receive ở hai server; che source và viết vòng i<=n/i kiểm tra nguyên tố.

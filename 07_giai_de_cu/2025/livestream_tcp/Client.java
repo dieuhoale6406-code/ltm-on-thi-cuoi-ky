@@ -1,10 +1,25 @@
 import java.io.*;
 import java.net.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import javax.swing.*;
-public class Client {
-    public static void main(String[] args) throws Exception {
-        ScreenView[] holder = new ScreenView[1];
-        SwingUtilities.invokeAndWait(() -> holder[0] = new ScreenView());
+
+public class Client extends JFrame implements Runnable {
+    volatile BufferedImage image;
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                Client view = new Client();
+                view.setTitle("Chia se man hinh TCP");
+                view.setSize(800, 500);
+                view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                view.setVisible(true);
+                new Thread(view).start();
+            }
+        });
+    }
+    public void run() {
         try (Socket s = new Socket("localhost", 5555)) {
             s.setSoTimeout(10000);
             DataInputStream in = new DataInputStream(s.getInputStream());
@@ -14,12 +29,26 @@ public class Client {
             while (true) {
                 out.writeUTF("Get Video"); out.flush();
                 int len = in.readInt();
-                if (len < 0 || len > 10_000_000) throw new IOException("Frame quá lớn");
-                byte[] bytes = new byte[len]; in.readFully(bytes);
-                if (len > 0) holder[0].showFrame(bytes);
+                if (len < 0 || len > 10_000_000) throw new IOException("Frame qua lon");
+                byte[] data = new byte[len];
+                in.readFully(data);
+                if (len > 0) {
+                    image = ImageIO.read(new ByteArrayInputStream(data));
+                    if (image == null) throw new IOException("Anh hong");
+                    repaint();
+                }
                 Thread.sleep(100);
             }
-        } catch (IOException e) { System.out.println("Kết thúc: " + e.getMessage()); }
-        finally { SwingUtilities.invokeLater(() -> holder[0].dispose()); }
+        } catch (Exception e) { System.out.println("Ket thuc: " + e); }
+        finally {
+            SwingUtilities.invokeLater(new Runnable() {
+                public void run() { dispose(); }
+            });
+        }
+    }
+    public void paint(Graphics g) {
+        super.paint(g);
+        BufferedImage anh = image;
+        if (anh != null) g.drawImage(anh, 0, 30, getWidth(), getHeight() - 30, null);
     }
 }

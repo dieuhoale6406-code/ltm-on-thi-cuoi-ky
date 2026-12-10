@@ -9,12 +9,17 @@ public class WorkerServer {
             System.out.println("Worker dang nghe TCP " + port);
             while (true) {
                 Socket socket = server.accept();
-                new Thread(() -> handle(socket)).start();
+                new XuLyWorker(socket).start();
             }
         }
     }
 
-    private static void handle(Socket socket) {
+}
+
+class XuLyWorker extends Thread {
+    Socket socket;
+    XuLyWorker(Socket socket) { this.socket = socket; }
+    public void run() {
         try (Socket s = socket) {
             s.setSoTimeout(10000); // Đọc input; không giới hạn thời gian chạy Model.solve.
             DataInputStream in = new DataInputStream(s.getInputStream());

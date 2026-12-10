@@ -3,4 +3,7 @@ Mở server rồi ba client bằng tools/run.ps1. Hai client đầu nhận ROLE 
 
 Trạng thái server là nguồn đúng: board, turn, role. `CaroRoom.move` synchronized toàn bước kiểm tra + cập nhật; server không tin role client gửi. Win kiểm tra bốn hướng, từ 5 quân liên tiếp thắng (luật giản lược, không xét chặn hai đầu). Người chơi rời đi sẽ trống slot; người mới có thể nhận slot đó và nhận lại bàn hiện có. Chưa có reset ván và tự chuyển người xem thành người chơi.
 
-Helper [CaroRoom](../../03_ham_xu_ly_dung_chung/CaroRoom.java) chứa module quan trọng cần học. Broadcast đồng bộ trong khóa giúp source ngắn và thứ tự nhất quán, nhưng client chậm có thể giữ cả phòng: hệ thống thật nên queue output riêng/giới hạn thời gian gửi và ngắt client chậm. Không gọi đây là server chịu tải lớn.
+Helper [CaroRoom ngay tại bài](CaroRoom.java) chứa module quan trọng cần học. Broadcast đồng bộ trong khóa giúp source ngắn và thứ tự nhất quán, nhưng client chậm có thể giữ cả phòng: hệ thống thật nên queue output riêng/giới hạn thời gian gửi và ngắt client chậm. Không gọi đây là server chịu tải lớn.
+
+
+Bản đơn giản: main/run trong Server.java chứa trực tiếp TCP nhận lệnh/gửi phản hồi. Client.java có toàn bộ gửi bàn phím/nhận thông điệp trong main và run của thread nhận. Không gọi CaroConnection. CaroRoom.java ở cùng thư mục giữ luật và khóa của phòng.

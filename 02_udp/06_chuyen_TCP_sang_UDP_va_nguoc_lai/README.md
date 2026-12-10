@@ -11,7 +11,7 @@
 | Dữ liệu lớn | độ dài + readFully | chia gói + id + ghép + timeout |
 | Độ tin cậy | TCP xử lý thứ tự/gửi lại | ứng dụng quyết định ACK/retry/bỏ |
 
-Không chỉ thay tên lớp. Giữ nguyên solve nhưng đổi tầng truyền tải, framing, cách định danh client, kết thúc và xử lý mất/trùng gói. Nếu request làm thay đổi dữ liệu, retry cần requestId/idempotency. Chuyển ảnh UDP → TCP bỏ ghép datagram, thêm độ dài ảnh; vẫn cần frame cache và thread giao diện.
+Không chỉ thay tên lớp. Giữ đoạn xử lý trực tiếp nhưng đổi tầng truyền tải, framing, cách định danh client, kết thúc và xử lý mất/trùng gói. Nếu request làm thay đổi dữ liệu, retry cần requestId/idempotency. Chuyển ảnh UDP → TCP bỏ ghép datagram, thêm độ dài ảnh; vẫn cần frame cache và thread giao diện.
 
 ## Câu trả lời viết giấy
 “Thay ServerSocket/Socket và stream bằng DatagramSocket/DatagramPacket. Server nhận payload đúng độ dài và trả về IP/port nguồn. Với phiên nhiều lượt, lưu trạng thái theo client. Với ảnh, chia nhỏ, gắn frameId/packetId và ghép đúng thứ tự, bỏ trùng, đặt timeout. UDP không tự bảo đảm nhận đủ nên chọn gửi lại hoặc bỏ frame theo mục tiêu ứng dụng.”

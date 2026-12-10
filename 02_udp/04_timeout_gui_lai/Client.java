@@ -1,10 +1,9 @@
 import java.net.*;
-import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 public class Client {
     public static void main(String[] args) throws Exception {
         String id = UUID.randomUUID().toString();
-        byte[] data = (id + "|xin chao").getBytes(StandardCharsets.UTF_8);
+        byte[] data = (id + "|xin chao").getBytes("UTF-8");
         try (DatagramSocket socket = new DatagramSocket()) {
             socket.connect(InetAddress.getByName("localhost"), 5555);
             for (int attempt = 1; attempt <= 3; attempt++) {
@@ -15,7 +14,7 @@ public class Client {
                     try {
                         DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
                         socket.receive(p);
-                        String reply = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8);
+                        String reply = new String(p.getData(), 0, p.getLength(), "UTF-8");
                         if (reply.startsWith(id + "|")) { System.out.println(reply); return; }
                     } catch (SocketTimeoutException e) { break; }
                 }
