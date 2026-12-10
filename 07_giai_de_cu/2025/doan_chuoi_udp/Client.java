@@ -1,15 +1,17 @@
-// NGUON: Ban on tap rut gon theo mau ban gui; khong phai code nguyen van cua thay.
-// BAN CO BAN: chua co goi y; doc them ClientGoiY.java de dap ung phan goi y cua de.
+// NGUON: Ban on tap tu bien soan tu de TCP2025; de chi hoi mo ta chuyen UDP.
+// BAN CO BAN: phan goi y de dat du yeu cau nam trong ClientGoiY.java.
 import java.net.*;
-import java.util.Scanner;
+import java.util.*;
+
 public class Client {
     public static void main(String[] args) throws Exception {
         try (DatagramSocket socket = new DatagramSocket(); Scanner sc = new Scanner(System.in)) {
+            socket.connect(InetAddress.getByName("localhost"), 5555);
             socket.setSoTimeout(1000);
             while (sc.hasNextLine()) {
                 byte[] data = sc.nextLine().getBytes("UTF-8");
                 if (data.length > 2048) { System.out.println("Toi da 2048 byte"); continue; }
-                socket.send(new DatagramPacket(data, data.length, InetAddress.getByName("localhost"), 5555));
+                socket.send(new DatagramPacket(data, data.length));
                 DatagramPacket p = new DatagramPacket(new byte[2048], 2048);
                 socket.receive(p);
                 String reply = new String(p.getData(), 0, p.getLength(), "UTF-8");

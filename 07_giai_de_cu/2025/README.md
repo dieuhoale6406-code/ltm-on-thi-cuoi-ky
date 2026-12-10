@@ -5,7 +5,7 @@
 | Bài | Bản TCP bám đề | Biến thể UDP |
 |---|---|---|
 | Đoán chuỗi30 ký tự | [TCP cơ bản + ClientGoiY riêng](doan_chuoi/README.md) | [UDP: giữ x riêng từng Client](doan_chuoi_udp/README.md) |
-| Livestream | [TCP: blacklist, chụp chung, timeout](livestream_tcp/README.md) | [UDP: cùng handshake, chia/ghép ảnh](livestream_udp/README.md) |
+| Livestream | [TCP: blacklist, chụp chung, timeout](livestream_tcp/README.md) | [UDP: bản một gói ngắn + chia gói tham khảo](livestream_udp/README.md) |
 
 **Hai đề đều hỏi chuyển UDP bằng mô tả, không bắt code UDP.** Các thư mục UDP mới là bản tôi bổ sung theo yêu cầu ôn biến thể của bạn; không khẳng định đó là đề UDP riêng thầy đã ra.
 
@@ -25,9 +25,11 @@ TCP/UDP trong thư mục2025 cùng dùng Please livestream → OK, Get Video →
 
 Đề này yêu cầu queue, kết quả theo account và tối đa10 dòng trích từ project đã làm. Học [luồng MVC–Worker](../../05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), nhưng khi trả lời đúng đề phải thêm [queue](../../05_he_thong_MVC/03_hang_doi_worker_jobId/README.md) và [session/owner](../../05_he_thong_MVC/05_session_phan_quyen_ket_qua/README.md). Tên thành viên, đóng góp và code project thực tế xem [khung trình bày](../MAU_TRINH_BAY_PROJECT.md); không bịa từ demo n².
 
-## Bản ngắn mới theo mẫu bạn gửi
+## Code tay TCP và UDP
 
-Livestream2025 đã bỏ các lớp XuLy/ChupManHinh và helper serve; Thread nhận/xử lý ngay trong main. capture nằm cuối Server để chụp/nén thật. Client chỉ JFrame/JPanel, không cần extends JFrame/implements Runnable. Đoán chuỗi Server cũng bỏ lớp handler riêng. [Code giấy đoán chuỗi](doan_chuoi/CODE_TAY.md) · [Code giấy livestream](livestream_tcp/CODE_TAY.md).
+Livestream TCP2025 đã bỏ các lớp XuLy/ChupManHinh và helper serve; Thread nhận/xử lý ngay trong main. capture nằm cuối Server để chụp/nén thật. Client chỉ JFrame/JPanel, không cần extends JFrame/implements Runnable. Đoán chuỗi Server cũng bỏ lớp handler riêng. [Code giấy đoán chuỗi](doan_chuoi/CODE_TAY.md) · [Code giấy livestream TCP](livestream_tcp/CODE_TAY.md).
+
+**UDP cũng có bản code tay riêng:** [Đoán chuỗi UDP](doan_chuoi_udp/CODE_TAY.md) · [Livestream UDP](livestream_udp/CODE_TAY.md). Đoán chuỗi giữ Client nhập/gợi ý riêng; livestream mặc định dùng ảnh160×90≤60000byte, một ảnh/một gói. Đây là giả định đơn giản hóa được ghi rõ, không gửi ảnh lớn tùy ý trong một gói. Bản chia/ghép dài giữ riêng ServerChiaGoi/ClientChiaGoi cổng5556 để tra khi đề yêu cầu.
 
 ## Có phải mọi dòng đều cần thuộc?
 

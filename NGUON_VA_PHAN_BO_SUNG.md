@@ -102,3 +102,8 @@ Trang MVC có mức cốt lõi2–4 dòng với khung cho sẵn trong bài luy�
 - Bài13–24 bám ThucHanh_Code_DeTrong/DE_BAI.md và các module BO/DAO/listener/Servlet/JSP tương ứng. Giữ chữ ký, DTO và key; lời giải sửa lỗi do tôi viết. Không sửa bộ file thực hành gốc, không sao chép nguyên đề/bài làm có tên sinh viên vào repo public.
 
 Servlet dùng PRG để giảm lặp View; BO đầy đủ bỏ đếm4 việc, vẫn có trần100 bản ghi RAM. Đây là lựa chọn đơn giản hóa demo, không phải yêu cầu thầy hay giới hạn concurrency. Nhóm PDF queue nội bộ không tự đáp ứng tách Worker sang máy con qua TCP.
+
+
+## UDP2025: code tay cho cả hai bài
+
+Đã rút source đoán chuỗi UDP và livestream UDP, thêm CODE_TAY.md mỗi thư mục. Các bản UDP là lời giải/biến thể tôi biên soạn; hai đề gốc hỏi mô tả chuyển giao thức, không bắt code UDP. Livestream mặc định thu nhỏ160×90 và kiểm tra≤60000byte để gửi một ảnh/một gói; đây là giả định học nhanh do tôi chọn, không phải yêu cầu đề và không phải giải pháp cho ảnh lớn mọi kích thước. Source chia/ghép trước đây giữ riêng ServerChiaGoi/ClientChiaGoi cổng5556; header/TTL/giới hạn của nó cũng do tôi chọn. Không sửa code tay TCP mà bạn đang ghi chú.

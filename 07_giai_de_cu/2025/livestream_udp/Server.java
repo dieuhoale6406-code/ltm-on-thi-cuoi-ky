@@ -1,81 +1,50 @@
-// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
-// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
+// NGUON: Ban on tap tu bien soan tu de TCP2025; de chi hoi mo ta chuyen UDP.
 import java.io.*;
 import java.net.*;
-import java.nio.ByteBuffer;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.*;
 import javax.imageio.ImageIO;
-import java.util.List;
 
 public class Server {
-    static final List<String> blackList = List.of("192.168.10.100", "192.168.10.105");
-    static volatile KhungHinh anhMoi;
+    static String[] blackList = {"192.168.10.100", "192.168.10.105"};
+    static volatile byte[] img;
     public static void main(String[] args) throws Exception {
-        new ChupManHinh().start();
-        Map<SocketAddress, Long> allowed = new HashMap<>();
+        Robot r = new Robot();
+        img = capture(r);
+        new Thread(() -> {
+            try {
+                while (true) { img = capture(r); Thread.sleep(100); }
+            } catch (Exception e) { System.out.println(e); }
+        }).start();
+        Set<SocketAddress> allowed = new HashSet<>();
         try (DatagramSocket socket = new DatagramSocket(5555)) {
             while (true) {
                 DatagramPacket p = new DatagramPacket(new byte[100], 100);
                 socket.receive(p);
-                if (blackList.contains(p.getAddress().getHostAddress())) continue;
-                long now = System.currentTimeMillis();
-                Iterator<Map.Entry<SocketAddress, Long>> it = allowed.entrySet().iterator();
-                while (it.hasNext()) {
-                    if (now - it.next().getValue() > 30000) it.remove();
-                }
-                String str = new String(p.getData(), 0, p.getLength(), "UTF-8");
-                System.out.println("Nhan: " + str);
-                if (str.equals("Please livestream")) {
-                    if (allowed.size() >= 1000 && !allowed.containsKey(p.getSocketAddress())) continue;
-                    allowed.put(p.getSocketAddress(), now);
+                if (Arrays.asList(blackList).contains(p.getAddress().getHostAddress())) continue;
+                String req = new String(p.getData(), 0, p.getLength(), "UTF-8");
+                System.out.println("Client: " + req);
+                if (req.equals("Please livestream")) {
+                    allowed.add(p.getSocketAddress());
                     byte[] data = "OK".getBytes("UTF-8");
-                    socket.send(new DatagramPacket(data, data.length, p.getSocketAddress()));
-                } else if (str.equals("Get Video") && allowed.containsKey(p.getSocketAddress())) {
-                    allowed.put(p.getSocketAddress(), now);
-                    KhungHinh anh = anhMoi;
-                    if (anh == null || anh.data.length > 2_000_000) continue;
-                    int count = (anh.data.length + 999) / 1000;
-                    for (int i = 0; i < count; i++) {
-                        int len = Math.min(1000, anh.data.length - i * 1000);
-                        ByteBuffer b = ByteBuffer.allocate(20 + len);
-                        b.putLong(anh.id);
-                        b.putInt(anh.data.length);
-                        b.putInt(i);
-                        b.putInt(count);
-                        b.put(anh.data, i * 1000, len);
-                        byte[] data = b.array();
-                        socket.send(new DatagramPacket(data, data.length, p.getSocketAddress()));
-                    }
+                    socket.send(new DatagramPacket(data, data.length, p.getAddress(), p.getPort()));
+                } else if (req.equals("Get Video") && allowed.contains(p.getSocketAddress())) {
+                    byte[] data = img;
+                    socket.send(new DatagramPacket(data, data.length, p.getAddress(), p.getPort()));
                 }
             }
         }
     }
-}
-// Giữ id và byte[] trong cùng một đối tượng để không lẫn hai frame.
-class KhungHinh {
-    final long id;
-    final byte[] data;
-    KhungHinh(long id, byte[] data) { this.id = id; this.data = data; }
-}
-class ChupManHinh extends Thread {
-    public void run() {
-        try {
-            Robot robot = new Robot();
-            Rectangle area = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
-            long id = 0;
-            while (true) {
-                BufferedImage image = robot.createScreenCapture(area);
-                BufferedImage small = new BufferedImage(640, 360, BufferedImage.TYPE_INT_RGB);
-                Graphics2D g = small.createGraphics();
-                g.drawImage(image, 0, 0, 640, 360, null);
-                g.dispose();
-                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                ImageIO.write(small, "jpg", bytes);
-                Server.anhMoi = new KhungHinh(++id, bytes.toByteArray());
-                Thread.sleep(100);
-            }
-        } catch (Exception e) { System.out.println("Khong chup duoc man hinh: " + e); }
+    static byte[] capture(Robot r) throws Exception {
+        Rectangle area = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
+        BufferedImage small = new BufferedImage(160, 90, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = small.createGraphics();
+        g.drawImage(r.createScreenCapture(area), 0, 0, 160, 90, null);
+        g.dispose();
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        ImageIO.write(small, "jpg", b);
+        if (b.size() > 60000) throw new IOException("Anh qua lon cho ban mot goi");
+        return b.toByteArray();
     }
 }

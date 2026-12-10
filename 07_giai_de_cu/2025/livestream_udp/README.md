@@ -1,38 +1,36 @@
-# Livestream UDP — chuyển từ đề TCP 12/2025
+# Livestream UDP — bản học ngắn và bản chia gói
 
-**Nguồn:** biến thể tôi viết lại từ yêu cầu chuyển giao thức của đề12/2025, dùng bộ ghép ảnh UDP đã có trong repo. Đề chỉ yêu cầu **mô tả và ưu/nhược, không cần code UDP**. Source này để học thêm, không phải một đề UDP12/2025 riêng. [Nguồn toàn repo](../../../NGUON_VA_PHAN_BO_SUNG.md).
+**Học [CODE_TAY.md](CODE_TAY.md) trước:** có nguyên Server/Client đã rút gọn, JFrame/JPanel đơn giản. [Server.java](Server.java) · [Client.java](Client.java) · [TCP cùng đề](../livestream_tcp/README.md).
 
-[Server.java](Server.java) · [Client.java](Client.java) · [TCP cùng đề](../livestream_tcp/README.md).
+**Nguồn:** biến thể tôi tự viết từ TCP12/2025. Câu2 đề chỉ yêu cầu mô tả chuyển UDP và ưu/nhược, không cần code UDP; không coi source này là đề UDP riêng hay code thầy. [Bảng nguồn](../../../NGUON_VA_PHAN_BO_SUNG.md).
 
-Giữ đúng các chuỗi `Please livestream` → `OK`, `Get Video` → các mảnh ảnh; giữ blacklist hai IP của đề và một thread chụp/nén dùng chung. Bản UDP năm2024 dùng chuỗi khác theo đề2024; không ghép Client2024 với Server của thư mục này.
+## Bản mặc định: một ảnh nhỏ/một gói
 
-## Phần cần học trước
+- Chụp/nén cache chung trong một Thread; ảnh thu nhỏ160×90, kiểm tra≤60000byte.
+- Blacklist đúng hai IP, Please livestream→OK rồi Get Video→JPEG. Giữ allowed theo IP+cổng để chỉ gửi sau xin phép.
+- Client request/response nối tiếp, nhận đúng getLength rồi giải mã/vẽ. Timeout mỗi lần nhận10s.
+- Không có header chia gói, TTL30s/giới hạn1000peer hay các lớp KhungHinh/ChupManHinh trong bản mặc định.
 
-1. UDP không có accept/Socket riêng: nhận packet và trả về IP/cổng người gửi.
-2. Lưu IP+cổng đã xin phép để chỉ gửi ảnh sau handshake. Bị blacklist thì bỏ gói; Client không thấy phản hồi sẽ timeout.
-3. Một ảnh JPEG lớn phải chia mảnh; mỗi mảnh có frameId, length, index, count.
-4. Ghép vào index*1000, bỏ trùng, đủ mới hiển thị; thiếu/quá hạn thì bỏ frame để tránh chờ ảnh cũ mãi.
-5. Client dùng network thread riêng; paint chỉ vẽ ảnh hoàn chỉnh.
+Thu nhỏ ảnh là **giả định do tôi chọn để học một gói**, không phải đề bắt giảm chất lượng. Không dùng bản này như cách gửi ảnh nguyên độ phân giải mọi kích thước.60000 cũng không phải MTU; gói vẫn có thể bị phân mảnh IP và mất trên mạng thực tế. Không bỏ giới hạn, không cắt byte JPEG cho vừa gói.
 
-## Header do bản ôn chọn
+<a id="ban-chia-ghep-anh-tham-khao"></a>
+## Bản chia/ghép ảnh tham khảo
 
-20 byte = long frameId8 + int length4 + int index4 + int count4. Payload tối đa1000 byte. Đề12/2025 không chỉ định định dạng này. Nếu đề cho header16 byte thì theo đề; không trộn hai giao thức.
+Source dài trước đây giữ tại [ServerChiaGoi.java](ServerChiaGoi.java) và [ClientChiaGoi.java](ClientChiaGoi.java), **cổng5556**, không ghép với cặp mặc định5555.
 
-TTL30s, tối đa1000 peer, resize640×360, frame deadline1s, kiểm tra10s không có ảnh đủ là các chi tiết của bản demo, không phải yêu cầu thêm từ thầy. Chỉ cần thuộc luồng và module đề hỏi, không thuộc toàn bộ Swing.
+Header20byte: long frameId + int length + int index + int count; payload1000byte. Client ghép theo index, bỏ trùng, đủ mới hiển thị; quá hạn thì bỏ. TTL30s,1000peer, resize640×360, giới hạn2MB/frame là chi tiết bổ sung do tôi chọn, không phải yêu cầu12/2025. Chỉ đọc khi đề bắt module chia/ghép hoặc cần ảnh lớn.
 
-## Ưu/nhược để trả lời câu2
+## Câu2: ưu/nhược cần nói
 
-- Ưu: không thiết lập kết nối TCP; ứng dụng có thể bỏ ảnh cũ/thiếu để ưu tiên ảnh mới và độ trễ thấp, thay vì chờ truyền lại mọi byte.
-- Nhược: không tự bảo đảm gói đến, thứ tự hoặc không trùng; phải tự chia/ghép và quản lý trạng thái. Mất gói có thể làm bỏ cả frame; không khẳng định UDP luôn nhanh hơn TCP.
-- TCP thuận tiện khi cần nhận đủ ảnh theo thứ tự, nhưng mất gói có thể làm các byte/ảnh tiếp theo phải chờ phần thiếu được truyền lại.
+UDP không thiết lập kết nối; có thể bỏ frame thiếu/cũ để ưu tiên độ trễ. Đổi lại không tự đảm bảo đủ/thứ tự/không trùng; ảnh lớn cần chia mảnh và tự ghép. TCP cung cấp luồng byte đúng thứ tự, có thể phải chờ phần thiếu được truyền lại. Không kết luận UDP luôn nhanh hơn TCP.
 
-UDP không biết ngay một Client đã tắt. Bản demo hết hạn quyền sau30s không có yêu cầu, thay cho việc phát hiện TCP EOF; không hứa phát hiện ngắt ngay lập tức.
+UDP không có EOF để phát hiện Client tắt ngay. Bản ngắn chưa hết hạn allowed; bản tham khảo dùng TTL. Nếu đề yêu cầu quản lý phiên dài hạn phải bổ sung tương ứng.
 
-## Chạy nếu muốn
+## Hướng dẫn chạy nếu tự muốn thử
 
-```powershell
+~~~powershell
 ./tools/run.ps1 -Example 07_giai_de_cu/2025/livestream_udp -Main Server
 ./tools/run.ps1 -Example 07_giai_de_cu/2025/livestream_udp -Main Client
-```
+~~~
 
-Chưa biên dịch/chạy GUI hoặc mạng. [Khung chia/ghép gói đơn giản](../../../02_udp/05_danh_so_chia_ghep_goi/README.md) là bước học trước source GUI này.
+Chọn ServerChiaGoi/ClientChiaGoi để xem bản5556. Không chạy/biên dịch Java hoặc GUI trong lần sửa này.

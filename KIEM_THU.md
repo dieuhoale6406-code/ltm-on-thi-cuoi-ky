@@ -30,3 +30,8 @@ Rút MVC còn2–4 dòng cốt lõi, giữ mức cả module và nháp cũ riên
 Thay bản lõi2–4 dòng bằng24 module đầy đủ; rút BO/Worker và dùng POST→redirect→GET, đồng bộ CODE_GIAY. Chỉ rà tĩnh:24 id/hợp đồng/đáp án, chữ ký và giao thức hai đầu, JSON/DOM/link HTML, cú pháp JavaScript bằng node --check, git diff. Không biên dịch/chạy Java, không server/Tomcat, không mở browser/GUI để test. Không khẳng định đã kiểm thử runtime.
 
 File .java.txt trong dap-an-module là method đầy đủ trong lớp/imports được đề cho; không phải chương trình độc lập. Hai file .java Worker cần Model/FileModel đúng bài. Trạng thái hoàn thành/checklist HTML do người học tự đánh dấu. Các ghi chú5 bài/lõi2–4 dòng ở trên là lịch sử.
+
+
+## Rút gọn UDP hai bài2025
+
+Chỉ đọc/sửa source, đối chiếu CODE_TAY với Java, kiểm tra delimiter/tên lớp/cặp port/giao thức và liên kết. Không chạy hoặc biên dịch Java, không GUI/server/mạng. Bản livestream một gói có điều kiện ảnh160×90 và≤60000byte được ghi rõ, đặt lại DatagramPacket.length sau OK; bản chia/ghép giữ riêng cổng5556. Không coi rà tĩnh là xác nhận chạy đúng.
