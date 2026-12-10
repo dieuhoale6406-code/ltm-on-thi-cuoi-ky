@@ -32,7 +32,7 @@ TCP02 → TCP04 → UDP01–02 → MVC08/CODE_GIAY → luồng và deployment. S
 | [01_tcp](01_tcp/README.md) | Các khung ôn TCP do tôi biên soạn; DateTime/file có cơ sở từ buổi 3/4, các biến thể ghi riêng bên dưới. | Không coi toàn bộ ví dụ là bài thầy giao. |
 | [02_udp/01_gui_nhan_co_ban](02_udp/01_gui_nhan_co_ban/README.md) | Bản viết lại theo khung gửi/nhận ở file buổi 9 được cung cấp. | Học chính. |
 | [02_udp/02_request_response](02_udp/02_request_response/README.md) | Bản viết lại nhánh in hoa/phản hồi trong file buổi 9 được cung cấp. | Học chính; UTF-8 và timeout 2s là lựa chọn của ví dụ. |
-| [02_udp/03_nhieu_client_va_trang_thai](02_udp/03_nhieu_client_va_trang_thai/README.md) | Ví dụ nhiều Client/mỗi Client nhiều lượt do tôi thêm. | Không cần Map hay Thread cho mỗi Client trong bài xử lý ngắn này. |
+| [02_udp/03_nhieu_client_va_trang_thai](02_udp/03_nhieu_client_va_trang_thai/README.md) | Ví dụ nhiều Client do tôi thêm; có bản một Thread và bản mỗi gói một Thread theo yêu cầu của bạn. | Chung Client/giao thức; sleep1s chỉ giả lập việc lâu. Không nhầm mỗi gói một Thread với một Thread cố định cho mỗi Client. |
 | [02_udp/04_timeout_gui_lai](02_udp/04_timeout_gui_lai/README.md) | Ví dụ thử gửi lại do tôi thêm, không phải yêu cầu chung của thầy. | Bổ trợ: tối đa 3 lần gửi; không dùng UUID/cache. |
 | [02_udp/05_danh_so_chia_ghep_goi](02_udp/05_danh_so_chia_ghep_goi/README.md) | Ý tưởng chia ảnh có trong buổi 11; demo một frame và header 20 byte do tôi chọn. | Khi ôn ảnh UDP; khác header 16 byte trong đề luyện 02. |
 | [02_udp/06_chuyen_TCP_sang_UDP_va_nguoc_lai](02_udp/06_chuyen_TCP_sang_UDP_va_nguoc_lai/README.md) | Bảng so sánh do tôi tổng hợp. | Không có bộ code mới phải thuộc. |
