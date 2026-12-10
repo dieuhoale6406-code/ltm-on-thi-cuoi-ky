@@ -35,3 +35,8 @@ File .java.txt trong dap-an-module là method đầy đủ trong lớp/imports �
 ## Rút gọn UDP hai bài2025
 
 Chỉ đọc/sửa source, đối chiếu CODE_TAY với Java, kiểm tra delimiter/tên lớp/cặp port/giao thức và liên kết. Không chạy hoặc biên dịch Java, không GUI/server/mạng. Bản livestream một gói có điều kiện ảnh160×90 và≤60000byte được ghi rõ, đặt lại DatagramPacket.length sau OK; bản chia/ghép giữ riêng cổng5556. Không coi rà tĩnh là xác nhận chạy đúng.
+
+
+## Truyền file TCP: write/readFully
+
+Đổi bản chính thành writeInt(length)→write(data) và readInt→readFully→Files.write; đồng bộ CODE_TAY/README/LUYEN_TAP, chú thích bản long-buffer và bài13 HTML (vẫn40bài/212ô). Chỉ rà source, so khớp code và cú pháp JavaScript; không chạy hoặc biên dịch Java, không mở server/browser.

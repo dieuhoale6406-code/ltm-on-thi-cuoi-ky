@@ -25,8 +25,8 @@ TCP02 → TCP04 → UDP01–02 → MVC08/CODE_GIAY → luồng và deployment. S
 | [01_tcp/02_gui_chuoi_nhan_ket_qua](01_tcp/02_gui_chuoi_nhan_ket_qua/README.md) | Ví dụ in hoa tôi biên soạn từ khung TCP gửi/nhận. | Học chính: readUTF → xử lý → writeUTF. |
 | [01_tcp/03_trao_doi_nhieu_luot](01_tcp/03_trao_doi_nhieu_luot/README.md) | Ví dụ nhiều lượt/QUIT tôi biên soạn; không khẳng định nguyên văn code thầy. | Học vòng lặp; QUIT và timeout minh họa không tự có trong TCP. |
 | [01_tcp/04_nhieu_client](01_tcp/04_nhieu_client/README.md) | Ví dụ Thread cho nhiều Client tôi biên soạn theo dạng bài nhiều Client. | Học main accept và Handler.run; các log theo dõi là minh họa. |
-| [01_tcp/05_truyen_file/ban_do_dai](01_tcp/05_truyen_file/ban_do_dai/README.md) | Bản mở rộng tôi thêm: gửi long độ dài rồi nhận đủ N byte. | Bổ trợ; không trộn với bản EOF ở thư mục cha. |
-| [01_tcp/05_truyen_file](01_tcp/05_truyen_file/README.md) | Bản viết lại gần vòng lặp truyền file buổi 4 và ví dụ bạn gửi. | Học bản EOF; đường dẫn/args và try tự đóng do bản ôn chọn. Không gửi byte -1. |
+| [01_tcp/05_truyen_file/ban_do_dai](01_tcp/05_truyen_file/ban_do_dai/README.md) | Bản mở rộng tôi thêm: gửi long độ dài rồi nhận đủ N byte. | Bổ trợ cho file lớn; long8byte, không trộn với bản int/readFully ở thư mục cha. |
+| [01_tcp/05_truyen_file](01_tcp/05_truyen_file/README.md) | Chủ đề từ buổi4, source đổi theo yêu cầu write/readFully của bạn. | Bản chính int độ dài + byte[]; file nhỏ/RAM, framing/args/try do tôi chọn. Không gửi byte -1. |
 | [01_tcp/06_timeout_ngat_ket_noi](01_tcp/06_timeout_ngat_ket_noi/README.md) | Ví dụ tôi thêm để minh họa timeout và phản hồi chậm; đề livestream có yêu cầu timeout. | HELLO/OK/DENY, sleep và mốc 1s/3s/10s là cấu hình của ví dụ, không phải protocol TCP mặc định. |
 | [01_tcp/07_chat_hai_chieu](01_tcp/07_chat_hai_chieu/README.md) | Ví dụ tôi thêm theo yêu cầu chat hai chiều của bạn. | Hai luồng gửi/nhận độc lập; System.exit chỉ dùng để kết thúc demo console một kết nối. |
 | [01_tcp](01_tcp/README.md) | Các khung ôn TCP do tôi biên soạn; DateTime/file có cơ sở từ buổi 3/4, các biến thể ghi riêng bên dưới. | Không coi toàn bộ ví dụ là bài thầy giao. |
