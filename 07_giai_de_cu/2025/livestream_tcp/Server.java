@@ -1,71 +1,58 @@
-// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
-// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
-import java.io.*;
+// NGUON: Ban on tap rut gon theo mau ban gui; khong phai code nguyen van cua thay.
 import java.net.*;
+import java.io.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import javax.imageio.ImageIO;
-import java.util.List;
-
 public class Server {
-    static final List<String> blackList = List.of("192.168.10.100", "192.168.10.105");
-    static volatile byte[] anhMoi;
+    static String[] blackList = {"192.168.10.100", "192.168.10.105"};
+    static volatile byte[] img;
     public static void main(String[] args) throws Exception {
-        new ChupManHinh().start(); // Một luồng chụp chung, không chụp theo từng client.
+        Robot r = new Robot();
+        img = capture(r); // Có ảnh đầu tiên trước khi nhận Client.
+        new Thread(() -> {
+            try {
+                while (true) {
+                    img = capture(r);
+                    Thread.sleep(100);
+                }
+            } catch (Exception e) { img = null; System.out.println(e); }
+        }).start();
         try (ServerSocket server = new ServerSocket(5555)) {
             while (true) {
                 Socket s = server.accept();
-                if (blackList.contains(s.getInetAddress().getHostAddress())) {
-                    s.close(); continue;
+                if (Arrays.asList(blackList).contains(s.getInetAddress().getHostAddress())) {
+                    s.close();
+                    continue;
                 }
-                new XuLy(s).start();
+                new Thread(() -> {
+                    try (s) {
+                        DataInputStream dis = new DataInputStream(s.getInputStream());
+                        DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                        while (true) {
+                            String req = dis.readUTF();
+                            System.out.println("Client: " + req);
+                            if (req.equals("Please livestream")) {
+                                dos.writeUTF("OK");
+                                System.out.println("Server: OK");
+                            } else if (req.equals("Get Video")) {
+                                byte[] data = img; // Cùng một ảnh cho length và payload.
+                                if (data == null) break;
+                                dos.writeInt(data.length);
+                                dos.write(data);
+                                System.out.println("Server: " + data.length + " bytes");
+                            } else break;
+                            dos.flush();
+                        }
+                    } catch (IOException e) { System.out.println(e); }
+                }).start();
             }
         }
     }
-}
-class ChupManHinh extends Thread {
-    public void run() {
-        try {
-            Robot robot = new Robot();
-            Rectangle area = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
-            while (true) {
-                BufferedImage image = robot.createScreenCapture(area);
-                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                ImageIO.write(image, "jpg", bytes);
-                Server.anhMoi = bytes.toByteArray();
-                Thread.sleep(100);
-            }
-        } catch (Exception e) { System.out.println("Khong chup duoc man hinh: " + e); }
-    }
-}
-class XuLy extends Thread {
-    final Socket s;
-    XuLy(Socket s) { this.s = s; }
-    public void run() {
-        try (s) {
-            s.setSoTimeout(10000);
-            DataInputStream dis = new DataInputStream(s.getInputStream());
-            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            String str = dis.readUTF();
-            System.out.println("Nhan: " + str);
-            if (!str.equals("Please livestream")) {
-                dos.writeUTF("DENY");
-                dos.flush(); return;
-            }
-            System.out.println("Gui: OK");
-            dos.writeUTF("OK");
-            dos.flush();
-            while (true) {
-                str = dis.readUTF();
-                System.out.println("Nhan: " + str);
-                if (!str.equals("Get Video")) break;
-                byte[] anh = Server.anhMoi; // Giữ một tham chiếu cho cả length và payload.
-                if (anh == null) anh = new byte[0];
-                System.out.println("Gui anh: " + anh.length + " byte");
-                dos.writeInt(anh.length);
-                dos.write(anh);
-                dos.flush();
-            }
-        } catch (IOException e) { System.out.println("Da dong client: " + e); }
+    static byte[] capture(Robot r) throws Exception {
+        Rectangle area = new Rectangle(Toolkit.getDefaultToolkit().getScreenSize());
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        ImageIO.write(r.createScreenCapture(area), "jpg", b);
+        return b.toByteArray();
     }
 }

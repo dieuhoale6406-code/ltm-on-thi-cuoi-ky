@@ -2,7 +2,7 @@
 
 > **Nguồn và phạm vi:** Tài liệu và công cụ ôn tập do tôi biên soạn. Không phải nguồn nguyên văn của thầy; lịch học và ưu tiên là đề xuất của tôi. [Bảng nguồn toàn repo](NGUON_VA_PHAN_BO_SUNG.md).
 
-**Hai đề2025 đã có TCP và biến thể UDP:** [mở bảng chọn bài](07_giai_de_cu/2025/README.md). Client đoán chuỗi nhập tay kèm gợi ý; livestream hai bản giữ cùng từ khóa đề.
+**Hai đề2025 đã có TCP và biến thể UDP:** [mở bảng chọn bài](07_giai_de_cu/2025/README.md). Client đoán chuỗi cơ bản ngắn, bản gợi ý ở ClientGoiY.java; livestream TCP có GUI JPanel tối giản.
 
 **Đã rà nguồn toàn repo:** [phần nào do tôi thêm, phần nào bám tài liệu](NGUON_VA_PHAN_BO_SUNG.md). **MVC học một mạch:** [code giấy đồng bộ với source](05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), giao thức long → long.
 

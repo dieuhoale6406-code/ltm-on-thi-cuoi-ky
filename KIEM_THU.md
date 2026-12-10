@@ -13,3 +13,5 @@ Một số phiên bản trước từng được biên dịch hoặc rà riêng;
 Lần bám hai đề2025: thêm biến thể UDP đoán chuỗi/livestream, sửa Client TCP nhập tay kèm gợi ý, thêm blacklist tĩnh/log livestream. Chỉ sửa/rà source, không biên dịch hoặc chạy Java/server/GUI.
 
 Đối chiếu ảnh bảng và3 ý thầy về MVC: bổ sung Controller Servlet trả View/JSP tự GET trong CODE_GIAY, phân biệt vòng đời WorkerServer/Thread công việc và HTTP/TCP timeout. Bản JDK HTTP đã có View tự tải lại từ trước. Chỉ rà tài liệu; không biên dịch/deploy Servlet/JSP hoặc chạy web/Worker.
+
+Rút hai bài2025 theo mẫu người học: Server Thread trong main, Client livestream JPanel; Client đoán chuỗi cơ bản và ClientGoiY riêng. Không biên dịch/chạy Java/GUI; chỉ rà source và tài liệu.

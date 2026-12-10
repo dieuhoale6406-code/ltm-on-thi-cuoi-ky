@@ -1,58 +1,48 @@
-// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
-// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
-import java.io.*;
+// NGUON: Ban on tap rut gon theo mau ban gui; khong phai code nguyen van cua thay.
 import java.net.*;
+import java.io.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import javax.imageio.ImageIO;
 import javax.swing.*;
-
-public class Client extends JFrame implements Runnable {
-    volatile BufferedImage image;
+import javax.imageio.ImageIO;
+public class Client {
+    static volatile BufferedImage img;
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Runnable() {
-            public void run() {
-                Client view = new Client();
-                view.setTitle("Chia se man hinh TCP");
-                view.setSize(800, 500);
-                view.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                view.setVisible(true);
-                new Thread(view).start();
-            }
-        });
-    }
-    public void run() {
-        try (Socket s = new Socket("localhost", 5555)) {
-            s.setSoTimeout(10000);
-            DataInputStream dis = new DataInputStream(s.getInputStream());
-            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            dos.writeUTF("Please livestream");
-            dos.flush();
-            if (!dis.readUTF().equals("OK")) return;
-            while (true) {
-                dos.writeUTF("Get Video");
-                dos.flush();
-                int len = dis.readInt();
-                if (len < 0 || len > 10_000_000) throw new IOException("Frame qua lon");
-                byte[] data = new byte[len];
-                dis.readFully(data);
-                if (len > 0) {
-                    image = ImageIO.read(new ByteArrayInputStream(data));
-                    if (image == null) throw new IOException("Anh hong");
-                    repaint();
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = new JFrame("Livestream");
+            JPanel p = new JPanel() {
+                protected void paintComponent(Graphics g) {
+                    super.paintComponent(g);
+                    if (img != null) g.drawImage(img, 0, 0, getWidth(), getHeight(), null);
                 }
-                Thread.sleep(100);
-            }
-        } catch (Exception e) { System.out.println("Ket thuc: " + e); }
-        finally {
-            SwingUtilities.invokeLater(new Runnable() {
-                public void run() { dispose(); }
-            });
-        }
-    }
-    public void paint(Graphics g) {
-        super.paint(g);
-        BufferedImage anh = image;
-        if (anh != null) g.drawImage(anh, 0, 30, getWidth(), getHeight() - 30, null);
+            };
+            f.add(p);
+            f.setSize(800, 600);
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.setVisible(true);
+            new Thread(() -> {
+                try (Socket s = new Socket("localhost", 5555)) {
+                    s.setSoTimeout(10000);
+                    DataInputStream dis = new DataInputStream(s.getInputStream());
+                    DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                    dos.writeUTF("Please livestream");
+                    dos.flush();
+                    if (!dis.readUTF().equals("OK")) return;
+                    while (true) {
+                        dos.writeUTF("Get Video");
+                        dos.flush();
+                        int n = dis.readInt();
+                        if (n <= 0 || n > 10_000_000) throw new IOException("Sai do dai anh");
+                        byte[] data = new byte[n];
+                        dis.readFully(data);
+                        img = ImageIO.read(new ByteArrayInputStream(data));
+                        if (img == null) throw new IOException("Anh hong");
+                        p.repaint();
+                        Thread.sleep(100);
+                    }
+                } catch (Exception e) { System.out.println(e); }
+                finally { SwingUtilities.invokeLater(() -> f.dispose()); }
+            }).start();
+        });
     }
 }

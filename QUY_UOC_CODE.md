@@ -33,7 +33,7 @@ Không thay hai lần xuất hiện request bằng hai lệnh readUTF: như vậ
 Các biến cần giữ: độ dài ảnh để kiểm tra/cấp buffer; n byte vừa đọc để ghi/trừ remaining; dữ liệu trước sleep; tham chiếu frame dùng cho length+payload; trạng thái volatile chụp một lần để trả kết quả nhất quán. Có biến chỉ xuất hiện một lần nhưng vẫn cần giữ giá trị trước một bước có thể lỗi hoặc trước khi gửi cờ thành công.
 
 ## 4. Thread và MVC
-Thread chỉ tạo rồi start thì viết `new Thread() { public void run() { /* xử lý */ } }.start();`. Thread còn setDaemon/join hoặc dùng lại mới giữ biến.
+Thread chỉ tạo rồi start thì viết `new Thread() { public void run() { /* xử lý */ } }.start();`. Thread còn setDaemon/join hoặc dùng lại mới giữ biến. Hai bài TCP2025 dùng `new Thread(() -> { /* xử lý */ }).start()` theo mẫu ngắn bạn gửi; đây là cùng vai trò Runnable, không phải helper bên ngoài. Giữ một cách viết nhất quán trong từng bài.
 
 Trong Worker của bài MVC hiện tại: `dos.writeLong(Model.solve(dis.readLong())); dos.flush();`. Hai phía cùng dùng long → long. Chỉ giữ biến result nếu cần kiểm tra hoặc dùng nhiều lần; không còn cờ boolean tự bổ sung ở bản trước.
 

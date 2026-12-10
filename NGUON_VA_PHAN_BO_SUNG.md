@@ -63,7 +63,7 @@ TCP02 → TCP04 → UDP01–02 → MVC08/CODE_GIAY → luồng và deployment. S
 
 ## Biến thể UDP bổ sung theo yêu cầu ôn hai đề2025
 
-[Đoán chuỗi UDP](07_giai_de_cu/2025/doan_chuoi_udp/README.md) và [livestream UDP](07_giai_de_cu/2025/livestream_udp/README.md) là source tôi chuyển từ TCP theo yêu cầu của bạn. Hai đề gốc chỉ đòi mô tả chuyển UDP, không cần code. Client đoán chuỗi TCP đã sửa thành nhập tay kèm gợi ý; các giới hạn/thuật toán bổ sung được ghi ngay README bài.
+[Đoán chuỗi UDP](07_giai_de_cu/2025/doan_chuoi_udp/README.md) và [livestream UDP](07_giai_de_cu/2025/livestream_udp/README.md) là source tôi chuyển từ TCP theo yêu cầu của bạn. Hai đề gốc chỉ đòi mô tả chuyển UDP, không cần code. Client đoán chuỗi TCP/UDP có bản nhập tay cơ bản và ClientGoiY riêng; các giới hạn/thuật toán bổ sung được ghi ngay README bài.
 
 ## Quy ước dễ bị nhầm với yêu cầu đề
 
@@ -80,3 +80,7 @@ TCP02 → TCP04 → UDP01–02 → MVC08/CODE_GIAY → luồng và deployment. S
 Rà source Java, các bản CODE_TAY/CODE_GIAY, README theo bài và câu luyện HTML. Giữ phần kiểm tra độ dài, đóng tài nguyên, khóa bàn cờ, phân biệt frame và thứ tự trạng thái khi cần để code đúng. Phần GUI, pool/session và toán2023 còn dài vì là module riêng; đã ghi bổ trợ, không yêu cầu học thuộc nguyên dự án.
 
 Không chạy/biên dịch trong lần rà này. Các file bạn đang chỉnh được giữ nguyên; nhãn nguồn chung vẫn áp dụng cho phần biên soạn có sẵn trong đó. Không đụng tới source gốc ngoài repo.
+
+## Rút source2025 theo mẫu bạn gửi
+
+Hai bài TCP dùng Thread ngay trong main, dis/dos, try(s); livestream GUI chỉ JFrame/JPanel, capture cài ngay trong Server.java. Client.java đoán chuỗi là bản mạng cơ bản chưa có gợi ý; ClientGoiY.java mới bao gồm phần gợi ý của đề để đạt điểm tối đa. Không bỏ yêu cầu này khi rút gọn. Các CODE_TAY đồng bộ bản cơ bản.

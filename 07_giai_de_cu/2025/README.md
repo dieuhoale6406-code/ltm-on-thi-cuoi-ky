@@ -4,7 +4,7 @@
 
 | Bài | Bản TCP bám đề | Biến thể UDP |
 |---|---|---|
-| Đoán chuỗi30 ký tự | [TCP: nhập tay + gợi ý](doan_chuoi/README.md) | [UDP: giữ x riêng từng Client](doan_chuoi_udp/README.md) |
+| Đoán chuỗi30 ký tự | [TCP cơ bản + ClientGoiY riêng](doan_chuoi/README.md) | [UDP: giữ x riêng từng Client](doan_chuoi_udp/README.md) |
 | Livestream | [TCP: blacklist, chụp chung, timeout](livestream_tcp/README.md) | [UDP: cùng handshake, chia/ghép ảnh](livestream_udp/README.md) |
 
 **Hai đề đều hỏi chuyển UDP bằng mô tả, không bắt code UDP.** Các thư mục UDP mới là bản tôi bổ sung theo yêu cầu ôn biến thể của bạn; không khẳng định đó là đề UDP riêng thầy đã ra.
@@ -13,7 +13,7 @@
 
 Server tạo x dài30 chữ cái, giữ nguyên qua các lượt của một Client. Client nhập y, gửi, đọc phản hồi; sai định dạng vẫn để Server báo. `>` nghĩa y>x, `<` nghĩa y<x. Thắng thì kết thúc.
 
-Client hiện **có nhập bàn phím**: Enter dùng gợi ý, nhập khác gửi đúng chuỗi nhập. Gợi ý tìm từng ký tự bằng String và chỉ số lo/hi/mid, không cần BigInteger; mạng vẫn chỉ Socket/dis/dos hoặc DatagramSocket/Packet. Không còn bản tự gửi liên tục làm Client chính.
+**Client.java hiện là bản cơ bản ngắn như mẫu bạn gửi:** nhập → gửi → nhận → thắng thì dừng. **ClientGoiY.java** giữ phần gợi ý tìm từng ký tự, không BigInteger; đọc sau phần mạng. Đề yêu cầu có gợi ý mới đạt điểm tối đa, nên phải học thêm phần đó nếu muốn đủ yêu cầu điểm tối đa. Cả TCP/UDP dùng cùng cách tách bản cơ bản và bản gợi ý.
 
 Đề đòi phản hồi Server không quá1s: Server chỉ kiểm tra/so sánh, Client read timeout1000ms để giới hạn chờ; timeout này không tự bảo đảm tốc độ Server. Không đặt giới hạn10s cho người dùng nhập bàn phím ở Server nữa.
 
@@ -24,6 +24,10 @@ TCP/UDP trong thư mục2025 cùng dùng Please livestream → OK, Get Video →
 ## Câu hệ thống của đề tháng5
 
 Đề này yêu cầu queue, kết quả theo account và tối đa10 dòng trích từ project đã làm. Học [luồng MVC–Worker](../../05_he_thong_MVC/08_mvc_tcp_worker/CODE_GIAY.md), nhưng khi trả lời đúng đề phải thêm [queue](../../05_he_thong_MVC/03_hang_doi_worker_jobId/README.md) và [session/owner](../../05_he_thong_MVC/05_session_phan_quyen_ket_qua/README.md). Tên thành viên, đóng góp và code project thực tế xem [khung trình bày](../MAU_TRINH_BAY_PROJECT.md); không bịa từ demo n².
+
+## Bản ngắn mới theo mẫu bạn gửi
+
+Livestream2025 đã bỏ các lớp XuLy/ChupManHinh và helper serve; Thread nhận/xử lý ngay trong main. capture nằm cuối Server để chụp/nén thật. Client chỉ JFrame/JPanel, không cần extends JFrame/implements Runnable. Đoán chuỗi Server cũng bỏ lớp handler riêng. [Code giấy đoán chuỗi](doan_chuoi/CODE_TAY.md) · [Code giấy livestream](livestream_tcp/CODE_TAY.md).
 
 ## Có phải mọi dòng đều cần thuộc?
 

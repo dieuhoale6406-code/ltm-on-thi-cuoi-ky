@@ -4,16 +4,18 @@
 
 ## Cặp source cần học
 
-[Server.java](Server.java) · [Client.java](Client.java).
+[Server.java](Server.java) · [Client.java cơ bản](Client.java) · [ClientGoiY.java có gợi ý](ClientGoiY.java) · [Code viết tay bản ngắn](CODE_TAY.md).
 
 Server giữ một chuỗi bí mật dài30, chỉ gồm A–Z/a–z cho mỗi kết nối. Client nhập chuỗi, gửi, nhận `>`, `<`, `Khong dung dinh dang` hoặc `Chuc mung vi da doan dung`. Thắng thì hai bên kết thúc phiên. Không tự hạn chế mọi chuỗi nhập phải dài30: đề chỉ quy định x dài30, y chỉ cần là alphabet.
 
-**Client đã sửa thành nhập bàn phím kèm gợi ý.** Enter dùng gợi ý; gõ khác thì gửi đúng chuỗi bạn nhập, kể cả chuỗi sai định dạng để Server phản hồi. Đây là yêu cầu tương tác của đề; bản cũ tự gửi gợi ý liên tục đã thay.
+**Đọc Client.java trước:** bản nhập/gửi/nhận ngắn như mẫu bạn đưa, không có thuật toán gợi ý. Server xử lý ngay trong Thread ở main; đã bỏ lớp XuLy/constructor riêng. Giữ dis/dos và try(s), không tạo Socket client=s chỉ để đổi tên.
+
+**ClientGoiY.java** giữ phần nhập tay kèm gợi ý: Enter dùng gợi ý; nhập khác gửi đúng chuỗi bạn nhập. Đề yêu cầu có gợi ý mới đạt điểm tối đa, nên Client cơ bản không được coi là đã đủ phần đó. Hai Client dùng cùng Server, chọn một bản để đọc/chạy.
 
 ## Học theo 2 mức
 
 1. Thuộc mạng trước: Socket → dis/dos → vòng nhập → writeUTF/flush → readUTF → thắng thì break. Nếu chỉ viết phần này thì chưa có điểm tối đa cho phần gợi ý theo đề.
-2. Gợi ý: tìm từng ký tự bằng tìm kiếm nhị phân trên52 chữ cái; không cần BigInteger, cơ số52 hay lớp helper. Thuật toán do tôi chọn để đáp ứng phần gợi ý, không phải cú pháp mạng bắt buộc.
+2. Đọc thêm ClientGoiY.java: tìm từng ký tự bằng tìm kiếm nhị phân trên52 chữ cái; không cần BigInteger, cơ số52 hay lớp helper. Thuật toán do tôi chọn để đáp ứng phần gợi ý, không phải cú pháp mạng bắt buộc.
 
 ### Gợi ý chỉ cần nhớ 4 biến
 
@@ -32,6 +34,8 @@ Ví dụ alphabet thu nhỏ A/B/C/D: hint bắt đầu bằng C và đệm A. N�
 
 Server không sleep hay dò bí mật, chỉ kiểm tra và so sánh. Client đặt timeout đọc1000ms để không chờ vô hạn sau khi gửi; đây không phải bảo đảm hiệu năng1s dưới mọi tải. Đã bỏ timeout chờ input10s ở Server vì đề không yêu cầu và người dùng có thể cần lâu hơn để nhập.
 
+Cổng TCP của bài vẫn là5000 ở cả Server và hai Client. Ví dụ bạn gửi dùng6000; nếu muốn đổi phải đổi cả hai phía. Cổng không phải thuật toán của đề.
+
 ## Câu chuyển UDP
 
 Xem [source UDP cùng bài](../doan_chuoi_udp/README.md). Đề gốc chỉ yêu cầu mô tả, không bắt viết thêm cặp UDP. Không nói “chỉ thay ServerSocket”: còn phải giữ x riêng từng Client bằng IP+cổng và xử lý mất gói.
@@ -43,4 +47,4 @@ Xem [source UDP cùng bài](../doan_chuoi_udp/README.md). Đề gốc chỉ yêu
 ./tools/run.ps1 -Example 07_giai_de_cu/2025/doan_chuoi -Main Client
 ```
 
-Không có kết quả chạy xác nhận trong lần sửa này. Phần gợi ý dài hơn khung Socket vì là thuật toán của bài, không phải do phải thêm framework.
+Muốn dùng bản gợi ý thì thay `-Main Client` bằng `-Main ClientGoiY`. Không có kết quả chạy xác nhận trong lần sửa này. Phần gợi ý dài hơn khung Socket vì là thuật toán của bài, không phải do phải thêm framework.
