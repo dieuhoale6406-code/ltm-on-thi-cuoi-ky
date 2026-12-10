@@ -21,3 +21,5 @@ Rà khả năng đổi module MVC theo đề: ghi rõ phạm vi ví dụ n², th
 Sửa theo lỗi IDE “Job cannot be resolved to a type”: thêm project/source-root riêng cho tám file MVC08 và workspace VS Code tắt auto-build. Chặn id null/rỗng trước khi tra Map, bắt input n sai trong đoạn Servlet và chặn mở JSP thiếu state. Đồng bộ code giấy với source hiện tại. Không biên dịch/chạy Java, không nạp lại IDE để xác nhận marker đã hết.
 
 Trang MVC5 module mới: chỉ tạo/rà dữ liệu bài luyện, khung/đáp án và mã HTML/JS; không chạy Java/server/Tomcat hoặc mở trình duyệt kiểm thử giao diện. Điểm hoàn thành trên trang là tự đánh giá của người học.
+
+Rút MVC còn2–4 dòng cốt lõi, giữ mức cả module và nháp cũ riêng. Chỉ sửa bài luyện/tài liệu, không thay source Java; không chạy Java/server hoặc mở trình duyệt kiểm thử giao diện.

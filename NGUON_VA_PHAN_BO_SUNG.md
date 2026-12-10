@@ -88,3 +88,5 @@ Hai bài TCP dùng Thread ngay trong main, dis/dos, try(s); livestream GUI chỉ
 ## Đề ngắn khuyết module MVC
 
 [luyen-dien-module.html](05_he_thong_MVC/luyen-dien-module.html) gồm5 đề do tôi soạn theo3 ý thầy bạn cung cấp. Cố định một bài long→long, cho sẵn Job/Model/khung để chỉ điền một module. Không phải đề chính thức; không có compiler/chấm tự động toàn module. DAO/account/queue là tình huống theo đề, không tự coi bản RAM đã đáp ứng chúng.
+
+Trang MVC có mức cốt lõi2–4 dòng với khung cho sẵn trong bài luyện, không khẳng định đề thật luôn cho khung. Mức cả module giữ để luyện khi phải viết đủ hàm.
