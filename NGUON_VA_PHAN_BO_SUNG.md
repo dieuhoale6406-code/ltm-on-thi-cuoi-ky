@@ -107,3 +107,12 @@ Servlet dùng PRG để giảm lặp View; BO đầy đủ bỏ đếm4 việc, 
 ## UDP2025: code tay cho cả hai bài
 
 Đã rút source đoán chuỗi UDP và livestream UDP, thêm CODE_TAY.md mỗi thư mục. Các bản UDP là lời giải/biến thể tôi biên soạn; hai đề gốc hỏi mô tả chuyển giao thức, không bắt code UDP. Livestream mặc định thu nhỏ160×90 và kiểm tra≤60000byte để gửi một ảnh/một gói; đây là giả định học nhanh do tôi chọn, không phải yêu cầu đề và không phải giải pháp cho ảnh lớn mọi kích thước. Source chia/ghép trước đây giữ riêng ServerChiaGoi/ClientChiaGoi cổng5556; header/TTL/giới hạn của nó cũng do tôi chọn. Không sửa code tay TCP mà bạn đang ghi chú.
+
+
+## MVC chính hiện tại: BO Thread + queue theo Google Doc
+
+Đã thực sự sửa Job/BO/WebMain/Controller/View và CODE_GIAY, không chỉ nêu hướng rút gọn. Tham khảo mục5/Bài8 của [tài liệu bạn gửi](https://docs.google.com/document/d/10QwtqPrYEiVPdWRRfFoLEU92W5gNnV3vAV3yZgqPITI/edit); source do tôi biên soạn, không sao chép toàn tài liệu.
+
+Bỏ giới hạn100 bản ghi và chọn Worker luân phiên của các bản trước. BO extends Thread, khởi động một lần cho mỗi endpoint; static queue/jobs chia sẻ, submit chỉ enqueue, run lấy Job rồi TCP trực tiếp. Job bỏ thuộc tính worker chỉ để hiển thị; constructor còn Job(long input). Queue không giới hạn và Job RAM là phạm vi demo, chưa xử lý quá tải/DB/owner. Các ghi chú cap100/round-robin bên trên là lịch sử.
+
+Bài02 trong bộ24 nay khuyết nguyên run; bài06 biến thể local cũng dùng run lấy queue. Các bài UTF/PDF giữ yêu cầu riêng; bài11 luân phiên là module biến thể đề hỏi, không còn được thêm vào bản cơ bản.

@@ -46,3 +46,6 @@ Bản thống nhất cách viết dùng dis/dos và gộp giá trị chỉ chuy�
 
 
 Bài13 hiện dùng writeInt độ dài/readFully, khớp bản chính truyền file TCP. Chỉ phần điền/kết quả/trợ giúp cũ của bài13 được xóa một lần khi mở bản mới; các bài khác giữ nguyên. Bản long độ dài và buffer vẫn ở source bổ sung.
+
+
+Bản BO Thread/queue theo tài liệu mới: bài17/18/19/25/28/34/40 đã đồng bộ Job(long input), submit enqueue, start BO một lần và run lấy queue. Chỉ bài19/25/34/40 đổi đáp án nên phần điền/kết quả/trợ giúp cũ của4bài này được xóa một lần; các bài khác giữ tiến độ.

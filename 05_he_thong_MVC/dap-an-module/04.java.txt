@@ -1,7 +1,7 @@
 // NGUON: Dap an tu bien soan; xem DE_KHUYET_MODULE.md bai 04.
 protected void doGet(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
-    Job job = bo.find(req.getParameter("id"));
+    Job job = BO.find(req.getParameter("id"));
     if (job == null) { resp.sendError(404); return; }
     String state = job.state;
     resp.setHeader("Cache-Control", "no-store");

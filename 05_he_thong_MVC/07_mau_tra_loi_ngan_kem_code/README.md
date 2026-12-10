@@ -4,14 +4,14 @@
 
 **Mẫu do tôi biên soạn theo lời dặn bạn cung cấp, không phải đáp án chính thức.**
 
-“Controller gọi hàm nặng đồng bộ sẽ giữ thread request lâu; người dùng phải chờ, có thể timeout và cạn tài nguyên khi nhiều request. BO mở thread nền để xử lý, trả jobId sớm. Nếu tách máy, thread BO đóng vai TCP Client gửi việc đến Worker TCP Server. Worker gọi Model, trả kết quả; BO lưu kết quả/trạng thái. Client gửi request khác hỏi theo jobId.”
+“Controller gọi hàm nặng đồng bộ sẽ giữ thread request lâu; người dùng phải chờ, có thể timeout và cạn tài nguyên khi nhiều request. BO đã start một lần lúc bật app; Controller enqueue rồi trả jobId sớm. Nếu tách máy, thread BO đóng vai TCP Client gửi việc đến Worker TCP Server. Worker gọi Model, trả kết quả; BO lưu kết quả/trạng thái. Client gửi request khác hỏi theo jobId.”
 
 ## Đoạn Controller cần nhớ
 
-Giả định input đã kiểm tra và bo đã khởi tạo dùng chung một lần:
+Giả định input đã kiểm tra, BO Thread đã start một lần; submit là static như bản chính:
 
 ```java
-Job job = bo.submit(n);
+Job job = BO.submit(n);
 response.setStatus(202);
 response.getWriter().print(job.id);
 ```

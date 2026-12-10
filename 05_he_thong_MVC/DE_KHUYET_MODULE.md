@@ -1,23 +1,23 @@
 # 24 đề khuyết nguyên module MVC
 
-Mở [HTML luyện offline](luyen-dien-module.html) để nhập nguyên module, lưu nháp, bốc bài và xem checklist. [Code đầy đủ đã rút gọn](08_mvc_tcp_worker/CODE_GIAY.md) là bài mẫu xuyên suốt.
+**Bản queue mới:** Controller enqueue rồi trả ngay; BO extends Thread đã start một lần, queue.take→TCP→lưu kết quả. Học [code đầy đủ](08_mvc_tcp_worker/CODE_GIAY.md) hoặc [HTML](luyen-dien-module.html).
 
-**Một ngày:** học01–05 trước; tiếp08–10,18–20; còn thời gian mới luyện các bài phụ. Mỗi bài độc lập: chỉ thiếu đúng module ghi trong đề. Các API/kiểu dữ liệu đã cho là hợp đồng với module khác; không phải điền sẵn Thread/socket của module bạn phải viết.
+Tham khảo mục5/Bài8 của [Google Doc bạn gửi](https://docs.google.com/document/d/10QwtqPrYEiVPdWRRfFoLEU92W5gNnV3vAV3yZgqPITI/edit). Các lời giải dưới do tôi biên soạn, không phải nguyên văn thầy. Task trong tài liệu tương ứng Job khai báo đầy đủ ở đây. TCP và lưu trạng thái không bị giấu trong helper chưa có source.
 
-**Nguồn:** toàn bộ lời giải và cách chuyển thành bài khuyết do tôi biên soạn. Lời dặn thầy là căn cứ kiến trúc; bộ5 đề Word là tài liệu luyện, không xác nhận đề thi thật. Dạng request lâu tham khảo câu hệ thống2021/2023/2024/05-2025; đề12-2025 là livestream/chuyển UDP, không có câu MVC tương ứng để chép. Nhóm PDF dựa ThucHanh_Code_DeTrong. Không đưa nguyên đề/bài làm cá nhân lên repo public.
+Ưu tiên01–05; bài02 hiện viết **nguyên BO.run**, không còn submit mở Thread theo từng request. Bản primary không giới hạn100job/luân phiên endpoint. Bài06 đổi bước TCP thành Model local. Nhóm UTF/PDF là biến thể khi đề hỏi, không cần thuộc tất cả cho câu cơ bản.
 
-**Ba ý thầy:** Worker TCP sống độc lập và tiếp tục nhận; BO đẩy việc lớn sang Thread riêng rồi trả View sớm; View định kỳ GET tra cứu đến trạng thái kết thúc. PDF queue nội bộ là biến thể khác, không thay cho máy Worker TCP khi đề bắt tách máy.
+Nguồn tham khảo: lời dặn ba ý thầy; dạng request lâu các đề2021/2023/2024/05-2025; giao thức UTF của bộ5 đề luyện Word; nhóm PDF từ ThucHanh_Code_DeTrong. Tất cả bài khuyết và code lời giải là phần tôi biên soạn. Đề12-2025 là livestream/chuyển UDP, không có câu MVC để chép.
 
-Không có mã nguồn dùng nguyên xi cho mọi đề. Luyện khớp chữ ký, DTO/DAO, kiểu/thứ tự TCP, trạng thái, chủ sở hữu và luồng được phép chờ. Chưa chạy/biên dịch Java trong lần sửa này.
+Mỗi bài độc lập; đề cho module nào giữ chữ ký/kiểu dữ liệu và viết trọn module đó. Queue RAM unbounded của bản chính chưa quản lý quá tải hay lưu DB/owner. Worker queue nội bộ trong PDF khác Worker TCP máy con.
 
 ## Mục lục
 
 - 01. POST: nộp việc và trả sớm — Nguyên method doPost
-- 02. BO: nguyên hàm nộp việc và gọi TCP — Nguyên method submit
+- 02. BO: lấy việc từ queue và gọi TCP — Nguyên method run
 - 03. Worker: nguyên lớp TCP Server sống lâu — Nguyên file WorkerServer.java
 - 04. GET: tra trạng thái, không làm lại — Nguyên method doGet
 - 05. View: nguyên JSP tự hỏi đến khi xong — Nguyên file trang_thai.jsp
-- 06. Tác vụ lâu: chỉ cần Thread nội bộ — Nguyên method submit, biến thể local
+- 06. BO queue: xử lý ngay ở Web, không TCP — Nguyên method run, biến thể local
 - 07. Đề chỉ khuyết module TCP Client — Nguyên method call
 - 08. Xuly: UTF id/key, kiểm tra phản hồi — Nguyên method run
 - 09. Worker UTF: nguyên file máy con — Nguyên file UtfWorker.java
@@ -37,25 +37,17 @@ Không có mã nguồn dùng nguyên xi cho mọi đề. Luyện khớp chữ k�
 - 23. DAO: INSERT PENDING an toàn đa luồng — Nguyên method insertPending
 - 24. DAO: cập nhật đúng job, không nhầm dữ liệu — Nguyên method updateStatus
 
-## Dữ liệu nhóm I đã cho
+## Job và Model nhóm I đã cho
 
 ~~~java
-// NGUON: Source on tap do toi bien soan, khong phai code nguyen van cua thay.
-// Chi tiet nguon va phan tu them: NGUON_VA_PHAN_BO_SUNG.md (goc repo).
+// NGUON: Code on tap tu bien soan theo khung BO Thread/queue; khong phai nguyen van thay.
 import java.util.UUID;
 
-// Model dữ liệu: mỗi yêu cầu có trạng thái và kết quả riêng.
 public class Job {
     public final String id = UUID.randomUUID().toString();
     public final long input;
-    public final String worker;
-    public volatile String state = "PENDING";
-    public volatile String result = "";
-
-    public Job(long input, String worker) {
-        this.input = input;
-        this.worker = worker;
-    }
+    public volatile String state = "PENDING", result = "";
+    public Job(long input) { this.input = input; }
 }
 ~~~
 
@@ -78,38 +70,42 @@ public class Model {
 
 **Nhóm:** I. MVC–TCP Worker cơ bản · Mức1/3 · **Thiếu:** Nguyên method doPost
 
-Viết toàn bộ doPost: đọc n, nộp một lần, chuyển sang trang trạng thái; n sai400, kho đầy503.
+Viết toàn bộ doPost: đọc n, BO.submit một lần và redirect sang status; n sai400. BO đã chạy nền từ lúc bật app.
 
 **Nguồn:** Tự biên soạn từ ba ý thầy bạn chép trong chat; không phải đề chính thức.
 
 **Đã cho:**
 
 ~~~text
-Trong JobsServlet extends HttpServlet đã có BO bo. Không có dòng nào trong method được cho trước.
+JobsServlet extends HttpServlet, mapping /jobs. Dùng BO.submit static; không có field BO tạo mới theo request.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên method dopost, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method dopost, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -124,67 +120,67 @@ Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, khô
 protected void doPost(HttpServletRequest req, HttpServletResponse resp)
         throws IOException {
     try {
-        Job job = bo.submit(Long.parseLong(req.getParameter("n")));
+        Job job = BO.submit(Long.parseLong(req.getParameter("n")));
         resp.sendRedirect(req.getContextPath() + "/jobs?id=" + job.id);
-    } catch (RejectedExecutionException e) { resp.sendError(503); }
-      catch (IllegalArgumentException e) { resp.sendError(400); }
+    } catch (IllegalArgumentException e) { resp.sendError(400); }
 }
 ~~~
 
 - [ ] Có chữ ký và toàn thân doPost
-- [ ] Không solve/TCP/read/join trong request
+- [ ] BO.submit chỉ enqueue, không solve/TCP/join trong request
 - [ ] Redirect GET kèm job.id
-- [ ] Bắt số sai400 và kho đầy503
+- [ ] Sai n trả400
 
-POST chỉ nộp. Thread BO chờ kết quả; redirect không đợi solve.
+Controller chỉ nộp queue rồi chuyển View. Không còn catch503 cho cap100 đã bỏ.
 
 </details>
 
-## 02. BO: nguyên hàm nộp việc và gọi TCP
+## 02. BO: lấy việc từ queue và gọi TCP
 
-**Nhóm:** I. MVC–TCP Worker cơ bản · Mức2/3 · **Thiếu:** Nguyên method submit
+**Nhóm:** I. MVC–TCP Worker cơ bản · Mức2/3 · **Thiếu:** Nguyên method run
 
-Viết cả submit(long n): kiểm tra input/kho100, chọn Worker luân phiên, lưu Job, start Thread TCP rồi trả ngay. Connect3s/read4phút.
+Viết nguyên run của BO extends Thread: lấy Job, RUNNING, gọi Worker TCP, lưu result rồi DONE; lỗi một job FAILED và tiếp tục vòng lặp; queue bị interrupt thì dừng.
 
 **Nguồn:** Tự biên soạn từ ba ý thầy bạn chép trong chat; không phải đề chính thức.
 
 **Đã cho:**
 
 ~~~text
-private final Map<String, Job> jobs = new ConcurrentHashMap<>();
-private final List<InetSocketAddress> workers;
-private int nextWorker;
+private static final BlockingQueue<Job> queue = new LinkedBlockingQueue<>();
+private static final Map<String, Job> jobs = new ConcurrentHashMap<>();
+private final String host;
+private final int port;
+public BO(String host, int port) { this.host = host; this.port = port; }
 
-public BO(List<InetSocketAddress> workers) {
-    if (workers.isEmpty()) throw new IllegalArgumentException();
-    this.workers = List.copyOf(workers);
-}
-
-BO đã có find; thiếu nguyên submit. Imports theo hợp đồng.
+BO đã có submit/find theo hợp đồng; thiếu NGUYÊN run, chưa cho dòng nào bên trong method.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên method submit, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method run, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -196,40 +192,35 @@ Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, khô
 
 
 ~~~java
-public synchronized Job submit(long n) {
-    if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException();
-    if (jobs.size() >= 100) throw new RejectedExecutionException();
-    InetSocketAddress worker = workers.get(nextWorker);
-    nextWorker = (nextWorker + 1) % workers.size();
-    Job job = new Job(n, worker.getHostString() + ":" + worker.getPort());
-    jobs.put(job.id, job);
-    new Thread(() -> {
-        job.state = "RUNNING";
-        try (Socket s = new Socket()) {
-            s.connect(worker, 3000);
-            s.setSoTimeout(240000);
-            DataInputStream dis = new DataInputStream(s.getInputStream());
-            DataOutputStream dos = new DataOutputStream(s.getOutputStream());
-            dos.writeLong(n);
-            dos.flush();
-            job.result = Long.toString(dis.readLong());
-            job.state = "DONE";
-        } catch (Exception e) {
-            job.result = "Worker loi";
-            job.state = "FAILED";
-        }
-    }).start();
-    return job;
+public void run() {
+    while (!isInterrupted()) {
+        try {
+            Job job = queue.take();
+            job.state = "RUNNING";
+            try (Socket s = new Socket(host, port)) {
+                s.setSoTimeout(240000);
+                DataInputStream dis = new DataInputStream(s.getInputStream());
+                DataOutputStream dos = new DataOutputStream(s.getOutputStream());
+                dos.writeLong(job.input);
+                dos.flush();
+                job.result = Long.toString(dis.readLong());
+                job.state = "DONE";
+            } catch (Exception e) {
+                job.result = "Worker loi";
+                job.state = "FAILED";
+            }
+        } catch (InterruptedException e) { interrupt(); }
+    }
 }
 ~~~
 
-- [ ] Tạo/lưu Job trước start; return ngoài Thread
-- [ ] synchronized bảo vệ chọn Worker
-- [ ] Socket/stream/read ở trong Thread, tự đóng
-- [ ] writeLong→flush→readLong; result trước DONE
-- [ ] Lỗi FAILED; không join
+- [ ] Có vòng while sống lâu và queue.take
+- [ ] Mỗi Job một socket, TCP nằm trong run nền
+- [ ] Gửi job.input long→flush→nhận long
+- [ ] Lưu result trước DONE; lỗi thành FAILED ở bên trong vòng lặp
+- [ ] InterruptedException khôi phục cờ để thoát; không tạo Thread lồng
 
-Hàm cần học chứa đủ Thread, socket và catch. Không có phần mạng được điền sẵn.
+Giống khung tài liệu: take→process→save. Ở đây process được viết đủ bằng TCP trong run, không giấu socket vào helper.
 
 </details>
 
@@ -248,27 +239,31 @@ Model.java đã có cùng source folder. Phải tự viết imports, lớp và m
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên file workerserver.java, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên file workerserver.java, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -325,31 +320,35 @@ Viết toàn doGet: tra id, không có404; đặt id/state/result và forward. C
 **Đã cho:**
 
 ~~~text
-JobsServlet đã có BO bo. JSP nhận ba request attributes id/state/result.
+JobsServlet đã có BO chạy nền ở tầng app; gọi static BO.find. JSP nhận ba request attributes id/state/result.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên method doget, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method doget, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -363,7 +362,7 @@ Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, khô
 ~~~java
 protected void doGet(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
-    Job job = bo.find(req.getParameter("id"));
+    Job job = BO.find(req.getParameter("id"));
     if (job == null) { resp.sendError(404); return; }
     String state = job.state;
     resp.setHeader("Cache-Control", "no-store");
@@ -398,27 +397,31 @@ Viết cả JSP hiển thị id/state/result; refresh1s khi chưa DONE/FAILED, t
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên file trang_thai.jsp, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên file trang_thai.jsp, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -456,42 +459,46 @@ PRG cho phép tải lại URL hiện tại rất ngắn mà giữ đúng id.
 
 </details>
 
-## 06. Tác vụ lâu: chỉ cần Thread nội bộ
+## 06. BO queue: xử lý ngay ở Web, không TCP
 
-**Nhóm:** II. Biến thể theo đề · Mức2/3 · **Thiếu:** Nguyên method submit, biến thể local
+**Nhóm:** II. Biến thể theo đề · Mức2/3 · **Thiếu:** Nguyên method run, biến thể local
 
-Model ở Web chạy vài phút. Đề không bắt máy con: viết cả submit tạo Job và chạy Model bằng Thread nền.
+Model nằm trên Web chạy lâu, đề không bắt máy con. Viết trọn run lấy Job từ queue, chạy Model nền, lưu trạng thái; lỗi một việc không giết BO.
 
 **Nguồn:** Chuyển ý tác vụ lâu ở câu hệ thống các đề2021/2023/2024/05-2025 thành bài luyện; không phải nguyên đề.
 
 **Đã cho:**
 
 ~~~text
-BO khác bài02: chỉ có final Map<String, Job> jobs = new ConcurrentHashMap<>(); find null-safe. Không danh sách Worker/giới hạn100. POST/GET/View giữ PRG.
+Đây là biến thể BO extends Thread chỉ có static queue/jobs và submit/find như bản chính. Đã start một lần. Không dùng host/port ở bài này; chỉ thay run mạng bằng run xử lý local.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên method submit, biến thể local, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method run, biến thể local, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -503,30 +510,29 @@ Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, khô
 
 
 ~~~java
-public Job submit(long n) {
-    if (n < 0 || n > 1_000_000_000L) throw new IllegalArgumentException();
-    Job job = new Job(n, "local");
-    jobs.put(job.id, job);
-    new Thread(() -> {
-        job.state = "RUNNING";
+public void run() {
+    while (!isInterrupted()) {
         try {
-            job.result = Long.toString(Model.solve(n));
-            job.state = "DONE";
-        } catch (Exception e) {
-            job.result = "Xu ly loi";
-            job.state = "FAILED";
-        }
-    }).start();
-    return job;
+            Job job = queue.take();
+            job.state = "RUNNING";
+            try {
+                job.result = Long.toString(Model.solve(job.input));
+                job.state = "DONE";
+            } catch (InterruptedException e) {
+                job.state = "FAILED";
+                throw e;
+            } catch (Exception e) { job.state = "FAILED"; }
+        } catch (InterruptedException e) { interrupt(); }
+    }
 }
 ~~~
 
-- [ ] Job riêng mỗi request
-- [ ] Model.solve trong Thread.start
-- [ ] result trước DONE; lỗi FAILED
-- [ ] return ngoài Thread, không join
+- [ ] queue.take trong vòng lặp
+- [ ] Model.solve ở run nền, không Controller
+- [ ] result trước DONE, lỗi FAILED
+- [ ] InterruptedException không bị nuốt; dừng bằng interrupt
 
-Thread nội bộ xử lý request lâu; đề bắt Worker máy con thì cần TCP như bài02.
+Chỉ khác bước xử lý: local gọi Model.solve; bản máy con gửi/nhận TCP. Cả hai đều giữ Controller trả sớm.
 
 </details>
 
@@ -541,31 +547,35 @@ Viết cả call(long n): Worker localhost6001, connect3s/read4phút, gửi/nh�
 **Đã cho:**
 
 ~~~text
-call nằm trong TcpClient. BO đã gọi call trong Thread nền và bắt IOException→FAILED. Chữ ký module riêng do đề bài này yêu cầu.
+call nằm trong TcpClient. Trong biến thể đề bài07, BO.run đã gọi call(job.input) và bắt IOException→FAILED. Chỉ viết module call; bản chính02 vẫn viết TCP trực tiếp.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
-Hợp đồng MVC số:
-Job.java đã cho đầy đủ ở phần Dữ liệu: id UUID final; input long final; worker String final;
-volatile String state="PENDING", result=""; constructor Job(long input, String worker).
-Model.solve(long n) throws InterruptedException đã cho: nhận0..10^9, xử lý lâu rồi trả long.
-BO.submit(long n) trả Job ngay; n sai ném IllegalArgumentException, kho đầy ném
-RejectedExecutionException. BO.find(String id) trả Job hoặc null, chấp nhận id=null.
-TCP: BO writeLong(n), Worker writeLong(kết quả); một việc/một connection.
-Servlet /jobs giữ BO bo khởi tạo một lần. POST redirect GET /jobs?id=...;
-GET forward /trang_thai.jsp, đặt request attributes id/state/result.
-Java17, imports: java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
-javax.servlet.*, javax.servlet.http.*. Project Jakarta: chỉ đổi hai import Servlet.
-Demo một người dùng, RAM; chưa có owner/DB. Các bài độc lập, không ghép chung hai BO.
+Hợp đồng MVC đơn giản, Java17:
+Job.java đã cho đầy đủ: id UUID final; input long final;
+volatile String state="PENDING", result=""; constructor Job(long input).
+Model.solve(long n) throws InterruptedException: xử lý lâu rồi trả long, nhận0..10^9.
+BO extends Thread; static queue LinkedBlockingQueue<Job> và static jobs ConcurrentHashMap<String,Job>
+dùng chung. Một BO(host,port) chạy nền cho mỗi máy Worker, start MỘT LẦN lúc bật app.
+BO.submit(long n) tạo/lưu Job, queue.add rồi trả ngay; n sai ném IllegalArgumentException.
+BO.find(String id) trả Job hoặc null, nhận được id=null.
+BO.run: queue.take→TCP writeLong(job.input)→flush→readLong→lưu result/DONE.
+TCP một job/một connection. Worker lỗi→FAILED; BO tiếp tục lấy job khác.
+Servlet /jobs: POST redirect GET /jobs?id=...; GET forward /trang_thai.jsp,
+đặt request attributes id/state/result. Không tạo BO mới trong mỗi POST.
+Imports java.io.*, java.net.*, java.util.*, java.util.concurrent.*,
+javax.servlet.*, javax.servlet.http.*. Nếu dùng Jakarta thì đổi hai import Servlet.
+Demo một người dùng, RAM, queue chưa giới hạn, chưa owner/DB; không có cap100 hay round-robin.
+Các bài độc lập; khuyết module nào viết trọn module đó.
 ~~~
 
 </details>
 
-**Ô khuyết:** viết nguyên method call, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method call, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -614,7 +624,7 @@ Xuly có final id, inputKey, worker, dao như hợp đồng. BO gọi start(), k
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -634,7 +644,7 @@ Controller nộp rồi trả id; GET tra id+owner, View hỏi định kỳ.
 
 </details>
 
-**Ô khuyết:** viết nguyên method run, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method run, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -691,7 +701,7 @@ FileModel đã có. Đọc input timeout10s; solve không bị mốc này giới
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -711,7 +721,7 @@ Controller nộp rồi trả id; GET tra id+owner, View hỏi định kỳ.
 
 </details>
 
-**Ô khuyết:** viết nguyên file utfworker.java, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên file utfworker.java, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -773,7 +783,7 @@ BO có final JobDAO dao và synchronized InetSocketAddress chonWorker() đã cho
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -793,7 +803,7 @@ Controller nộp rồi trả id; GET tra id+owner, View hỏi định kỳ.
 
 </details>
 
-**Ô khuyết:** viết nguyên method nop, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method nop, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -836,7 +846,7 @@ BO có final List<InetSocketAddress> workers bất biến/không rỗng; private
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -856,7 +866,7 @@ Controller nộp rồi trả id; GET tra id+owner, View hỏi định kỳ.
 
 </details>
 
-**Ô khuyết:** viết nguyên method chonworker, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method chonworker, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -903,7 +913,7 @@ Controller bắt RejectedExecutionException→503, SQLException→500.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -923,7 +933,7 @@ Controller nộp rồi trả id; GET tra id+owner, View hỏi định kỳ.
 
 </details>
 
-**Ô khuyết:** viết nguyên method nop dùng pool, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method nop dùng pool, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -971,7 +981,7 @@ ConvertBO có private static final String UPLOAD_DIR = "D:/pdf_app/uploads/"; us
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1010,7 +1020,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method buildinputpath, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method buildinputpath, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1051,7 +1061,7 @@ ConvertBO có private static final String OUTPUT_DIR = "D:/pdf_app/outputs/";
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1090,7 +1100,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method buildoutputpath, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method buildoutputpath, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1131,7 +1141,7 @@ Viết processTask: PROCESSING→gọi hàm chuyển đổi đã cho→DONE; dù
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1170,7 +1180,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method processtask, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method processtask, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1219,7 +1229,7 @@ AppQueueListener gắn @WebListener. DS đã tồn tại trong ServletContext.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1258,7 +1268,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method contextinitialized, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method contextinitialized, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1313,7 +1323,7 @@ AppQueueListener gắn @WebListener. DS đã tồn tại trong ServletContext.
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1352,7 +1362,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method contextdestroyed, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method contextdestroyed, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1401,7 +1411,7 @@ processTask có thể ném InterruptedException hoặc lỗi khác; markFailed c
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1440,7 +1450,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method run, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method run, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1500,7 +1510,7 @@ Danh tính từ session, không từ tham số owner. Không có trường riên
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1539,7 +1549,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method dopost, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method dopost, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1608,7 +1618,7 @@ JobStatusServlet extends HttpServlet không có field currentJob. JSP nhận req
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1647,7 +1657,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method doget, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method doget, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1703,7 +1713,7 @@ GET có kiểm tra owner đã forward request attribute job. JobId UUID và stat
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1742,7 +1752,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên file job_status.jsp, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên file job_status.jsp, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1796,7 +1806,7 @@ JobDAO đã sửa chỉ giữ final DataSource dataSource, constructor gán DS k
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1835,7 +1845,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method findjobbyidanduser, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method findjobbyidanduser, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1892,7 +1902,7 @@ BO đã tạo JobBean status PENDING. JobDAO chỉ có final DataSource dataSour
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -1931,7 +1941,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method insertpending, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method insertpending, gồm chữ ký và toàn thân/module.
 
 
 ~~~text
@@ -1982,7 +1992,7 @@ Chỉ Worker/BO nội bộ gọi updateStatus; HTTP không cho người dùng c�
 ~~~
 
 <details>
-<summary>Hợp đồng/kiểu dữ liệu/imports (đọc trước khi viết)</summary>
+<summary>Hợp đồng/kiểu dữ liệu/imports</summary>
 
 
 ~~~text
@@ -2021,7 +2031,7 @@ Trong từng bài, module đang hỏi là phần duy nhất bị thiếu; các A
 
 </details>
 
-**Ô khuyết:** viết nguyên method updatestatus, bao gồm chữ ký/thân hàm hoặc toàn file được hỏi.
+**Ô khuyết:** viết nguyên method updatestatus, gồm chữ ký và toàn thân/module.
 
 
 ~~~text

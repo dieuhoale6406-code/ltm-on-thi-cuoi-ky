@@ -7,16 +7,9 @@ import java.io.*;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.concurrent.RejectedExecutionException;
 
 // HttpHandler đóng vai Controller; không cần cài Tomcat để xem ví dụ này.
 public class Controller implements HttpHandler {
-    private final BO bo;
-
-    public Controller(BO bo) {
-        this.bo = bo;
-    }
-
     private static Map<String, String> parse(String form) {
         Map<String, String> values = new HashMap<>();
         for (String pair : form.split("&")) {
@@ -55,7 +48,7 @@ public class Controller implements HttpHandler {
                     reply(request, 400, View.error("n phải là số nguyên từ 0 đến 10^9"));
                     return;
                 }
-                Job job = bo.submit(Long.parseLong(value));
+                Job job = BO.submit(Long.parseLong(value));
                 request.getResponseHeaders().set("Location", "/?id=" + job.id);
                 request.sendResponseHeaders(303, -1); // Browser GET trạng thái, không đợi Worker.
             } else if (request.getRequestMethod().equals("GET")) {
@@ -69,7 +62,7 @@ public class Controller implements HttpHandler {
                     reply(request, 400, View.error("Thiếu mã công việc"));
                     return;
                 }
-                Job job = bo.find(id);
+                Job job = BO.find(id);
                 if (job == null) {
                     reply(request, 404, View.error("Không tìm thấy job"));
                     return;
@@ -78,8 +71,6 @@ public class Controller implements HttpHandler {
             } else {
                 reply(request, 405, View.error("Chỉ hỗ trợ GET và POST"));
             }
-        } catch (RejectedExecutionException e) {
-            reply(request, 503, View.error("Server bận hoặc kho kết quả đầy; thử lại sau"));
         } catch (IllegalArgumentException e) {
             reply(request, 400, View.error("Input không hợp lệ"));
         } finally {

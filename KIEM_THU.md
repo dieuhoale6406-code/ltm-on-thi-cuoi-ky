@@ -40,3 +40,8 @@ Chỉ đọc/sửa source, đối chiếu CODE_TAY với Java, kiểm tra delimi
 ## Truyền file TCP: write/readFully
 
 Đổi bản chính thành writeInt(length)→write(data) và readInt→readFully→Files.write; đồng bộ CODE_TAY/README/LUYEN_TAP, chú thích bản long-buffer và bài13 HTML (vẫn40bài/212ô). Chỉ rà source, so khớp code và cú pháp JavaScript; không chạy hoặc biên dịch Java, không mở server/browser.
+
+
+## MVC queue đơn giản theo tài liệu mới
+
+Sửa source thật thành BO extends Thread dùng queue, start một lần; bỏ cap100/round-robin/worker metadata. Đồng bộ8file source liên quan, CODE_GIAY, bộ24 bài/đáp án và các bài đục lỗ có hợp đồng thay đổi. Chỉ rà tĩnh source, dữ liệu/links/JavaScript; không biên dịch/chạy Java, không server/GUI/browser. Không coi đây là xác nhận runtime.

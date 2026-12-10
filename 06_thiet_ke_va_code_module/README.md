@@ -6,11 +6,11 @@
 
 ## A. Cho yêu cầu/thiết kế → yêu cầu code một module
 
-Ví dụ: “Website có tác vụ chạy3 phút; dùng TCP Worker. Vẽ hệ thống và code BO gửi việc.” Bạn vẽ Controller → BO → TCP Worker → Model; viết BO tạo job, mở thread, gửi/nhận, lưu kết quả. Không cần viết cả website nếu chỉ hỏi module BO. Source chính là [BO.java](../05_he_thong_MVC/08_mvc_tcp_worker/BO.java).
+Ví dụ: “Website có tác vụ chạy3 phút; dùng TCP Worker. Vẽ hệ thống và code BO gửi việc.” Bạn vẽ Controller → BO → TCP Worker → Model; viết submit tạo Job/enqueue/trả sớm, run của BO Thread lấy queue/gửi TCP/lưu kết quả. BO start một lần lúc bật app. Không cần viết cả website nếu chỉ hỏi module BO. Source chính là [BO.java](../05_he_thong_MVC/08_mvc_tcp_worker/BO.java).
 
 ## B. Cho code → yêu cầu suy ra thiết kế
 
-Code có new Thread().start, Socket(workerIP,port), map jobs và return job: chỉ ra BO chạy nền, là TCP Client tới WorkerServer, lưu kết quả theo id và trả sớm. Vẽ luồng/deployment từ những dấu hiệu đó; không tự suy có Redis/DB.
+Code có BO extends Thread/start một lần, queue.add/take, Socket(workerIP,port), map jobs và return job: chỉ ra BO chạy nền, là TCP Client tới WorkerServer, lưu kết quả theo id và trả sớm. Vẽ luồng/deployment từ những dấu hiệu đó; không tự suy có Redis/DB.
 
 ## Thứ tự học
 

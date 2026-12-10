@@ -29,7 +29,7 @@ public class View {
         boolean finished = state.equals("DONE") || state.equals("FAILED");
         String refresh = finished ? "" : "<meta http-equiv='refresh' content='1;url=/?id=" + job.id + "'>";
         return page("<p>Job: <code>" + job.id + "</code></p>"
-            + "<p>Input: " + job.input + " · Worker: " + escape(job.worker) + "</p>"
+            + "<p>Input: " + job.input + "</p>"
             + "<p>Trạng thái: <strong>" + state + "</strong></p>"
             + (finished ? "<p>Kết quả: " + escape(job.result) + "</p>"
                         : "<p>Request gửi việc đã trả về. Trang tự gửi GET hỏi lại sau 1 giây.</p>")
