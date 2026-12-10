@@ -15,3 +15,5 @@ Lần bám hai đề2025: thêm biến thể UDP đoán chuỗi/livestream, sử
 Đối chiếu ảnh bảng và3 ý thầy về MVC: bổ sung Controller Servlet trả View/JSP tự GET trong CODE_GIAY, phân biệt vòng đời WorkerServer/Thread công việc và HTTP/TCP timeout. Bản JDK HTTP đã có View tự tải lại từ trước. Chỉ rà tài liệu; không biên dịch/deploy Servlet/JSP hoặc chạy web/Worker.
 
 Rút hai bài2025 theo mẫu người học: Server Thread trong main, Client livestream JPanel; Client đoán chuỗi cơ bản và ClientGoiY riêng. Không biên dịch/chạy Java/GUI; chỉ rà source và tài liệu.
+
+Rà khả năng đổi module MVC theo đề: ghi rõ phạm vi ví dụ n², thêm bảng đối chiếu hợp đồng/caller/protocol và checklist. Sửa ví dụ06/ghi chú bộ5 đề còn nhắc cờ boolean cũ về long→long. Chỉ rà văn bản, không biên dịch/chạy chương trình.

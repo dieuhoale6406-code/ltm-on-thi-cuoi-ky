@@ -2,6 +2,8 @@
 
 **Nguồn:** kiến trúc bám lời dặn của thầy bạn chép trong chat. Toàn bộ code dưới do tôi biên soạn, không phải source thầy. Bài tính n², Job trong RAM, các cổng và giới hạn số việc là lựa chọn minh họa của tôi.
 
+**Phạm vi áp dụng:** đây là một ví dụ MVC có tác vụ lâu, BO mở Thread gửi TCP tới Worker độc lập rồi View hỏi lại. Không phải mã dùng nguyên xi cho mọi đề. `long n`, `long result`, Map RAM, `/jobs`, tên trạng thái và các giới hạn là hợp đồng của ví dụ này; đề cho khác thì theo đề. Nếu chỉ thiếu một hàm, giữ chữ ký/các lớp đề cho, chỉ viết phần thiếu; không thay cả hệ thống bằng ví dụ n². [Cách nhận module và đổi theo đề](../../06_thiet_ke_va_code_module/VI_DU_HAI_KIEU_DE.md).
+
 **Học nhanh:** thuộc Controller ở mục 2, thân run của BO ở mục 3 và phần accept/run của Worker ở mục 5 trước. Job/Model chỉ cần hiểu dữ liệu và vai trò. Các giới hạn tải trong BO được ghi rõ là phần mở rộng.
 
 ## 1. Nhớ luồng trước khi nhớ code
@@ -239,14 +241,30 @@ Có Worker2 thì thêm nhánh TCP tới máy Worker2; mỗi job chọn một wor
 
 ## 8. Đối chiếu 3 ý thầy nhấn mạnh
 
-| Ý thầy | Chỗ đáp ứng |
-|---|---|
+| Ý thầy                               | Chỗ đáp ứng                                                                                                                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Worker độc lập, POST xong không chết | WorkerServer là tiến trình riêng; main có while(true) accept tiếp. Xong một job chỉ đóng Socket s và kết thúc Thread xử lý job đó, không đóng ServerSocket hoặc thoát chương trình. |
-| Tác vụ nặng chạy riêng, trả View sớm | BO start Thread rồi return Job; Controller forward View ngay, không join/get/readLong chờ kết quả trong request. Phần readLong nằm trong run của BO. |
-| View lâu lâu tải lại xem xong chưa | JSP trên GET theo id mỗi1s; Controller chỉ find. DONE/FAILED dừng refresh. Không gọi submit/solve lại khi tải View. |
+| Tác vụ nặng chạy riêng, trả View sớm | BO start Thread rồi return Job; Controller forward View ngay, không join/get/readLong chờ kết quả trong request. Phần readLong nằm trong run của BO.                                |
+| View lâu lâu tải lại xem xong chưa   | JSP trên GET theo id mỗi1s; Controller chỉ find. DONE/FAILED dừng refresh. Không gọi submit/solve lại khi tải View.                                                                 |
 
 **Timeout nào đã được giải quyết?** Request HTTP không còn phải giữ mở suốt lúc solve vài phút. Không có bảo đảm mọi loại timeout biến mất: BO vẫn giới hạn connect3s/read4 phút; Worker chờ input10s, không phải chỉ được solve10s. Việc có thể chạy lâu hơn4 phút thì phải đặt read timeout BO phù hợp hoặc thiết kế lấy kết quả riêng.
 
 **DAO/DB trong hình thầy:** bản demo này giữ Job ở Map RAM của BO để học luồng; chưa có DAO/DB lưu bền. Kết thúc POST không xóa Job và không giết Worker. Nhưng restart Web Server làm mất Map; restart Worker cũng có thể làm mất việc đang chạy. Nếu đề bắt lưu DB/owner/queue thì bổ sung đúng module, không gọi bản RAM là đã có DB.
 
 **Không cần thuộc:** parser HTTP, HTML, WebMain, UUID và cấu hình pool. Nếu đề cho protocol `id + inputKey` như bộ 5 đề luyện thì theo đúng đề, xem [bảng đối chiếu](../THEO_5_DE_LUYEN.md); không trộn với long → long của bài minh họa này.
+
+## 9. Gặp đề khuyết module: giữ luồng, đối chiếu hợp đồng
+
+| Đề khác chỗ nào? | Phần cần đổi/điền |
+|---|---|
+| Vẫn nhận long, trả long; chỉ khác công thức | Nếu hỏi Model thì đổi thân solve; phần TCP có thể giữ nguyên |
+| Cho sẵn `String id = bo.nop(owner, inputKey)` | Giữ nop với tham số/kiểu trả đúng đề; không chép submit(long) trả Job vào đó |
+| Worker nhận/trả UTF id + key | BO và Worker cùng đúng thứ tự writeUTF/readUTF theo đề; không dùng writeLong/readLong của ví dụ n² |
+| Đã có Xuly extends Thread và main gọi start | Điền thân run; không tạo thêm Thread chỉ để bọc lại công việc |
+| Cho sẵn DAO/DB hoặc yêu cầu kết quả theo account | Gọi đúng DAO và kiểm tra owner từ session theo đề; không thay bằng Map không có owner |
+| Bắt hàng đợi hoặc giới hạn số việc | Nộp vào queue/pool được cho; không tạo Thread vô hạn và gọi đó là hàng đợi |
+| Trả View/JSON/redirect, URL hoặc tên trạng thái khác | Dùng cách trả và tên đề cho; View hỏi đúng id, đúng URL, dừng theo trạng thái kết thúc của đề |
+
+Luồng cần giữ cho dạng thầy nhấn mạnh: **request không chờ tác vụ nặng; có mã việc để tìm đúng kết quả; WorkerServer tiếp tục nhận việc; tải lại chỉ tra cứu; lỗi có trạng thái kết thúc.** Tách nhiều máy, queue, DAO hay account là yêu cầu theo từng đề, không mặc định có đủ trong demo RAM này.
+
+Trước khi nộp, tự hỏi: (1) hàm có đúng tên/tham số/return như chỗ gọi không; (2) hai đầu TCP có khớp kiểu và thứ tự không; (3) phần chờ solve/read nằm ở Thread nền chưa; (4) kết quả gắn đúng id/owner chưa; (5) GET chỉ find và Worker còn accept chưa. Nêu rõ giả định nếu đề chưa cung cấp một hợp đồng cần thiết; không tự bịa tên hàm/DAO rồi coi là đã có.

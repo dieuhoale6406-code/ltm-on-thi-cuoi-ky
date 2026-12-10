@@ -49,7 +49,7 @@ Nếu k=y.compareTo(x)>0 thì y lớn hơn x, phản hồi ">". Secret x tạo m
 synchronized(d) bảo vệ một thông điệp MOVE gồm UTF/int/int/UTF khỏi bị trộn byte. Nó không tự bảo đảm thứ tự phát sự kiện của hai nước đi từ hai thread. Muốn hệ thống đầy đủ: kiểm tra+cập nhật+đưa sự kiện vào hàng phát theo thứ tự của phòng, hoặc xử lý tuần tự mỗi phòng. CaroRoom.move của repo khóa cùng phòng và broadcast trong đó để đơn giản hóa; hạn chế là client chậm có thể chặn phòng.
 
 ### 7. MVC: giao thức riêng của bộ đề
-Web gửi UTF jobId + UTF inputKey; Worker trả UTF jobId + UTF resultKey. Kiểm tra returnedId để gắn đúng việc, owner để cho đúng người xem. Không ghép với bản demo số học trong repo dùng long→boolean+long.
+Web gửi UTF jobId + UTF inputKey; Worker trả UTF jobId + UTF resultKey. Kiểm tra returnedId để gắn đúng việc, owner để cho đúng người xem. Không ghép với bản demo số học trong repo hiện dùng long→long; cờ boolean của bản cũ đã bỏ.
 
 Tệp đã có trên máyWeb không tự xuất hiện ở máyWorker. Dùng kho chung hoặc gửi độ dài+byte. Timeout không tự hủy tác vụ.50 thread không làm2 máyWorker nhanh gấp50; cần pool/hàng đợi hữu hạn theo khả năng thực tế.
 

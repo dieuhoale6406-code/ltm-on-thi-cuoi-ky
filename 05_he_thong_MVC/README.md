@@ -9,6 +9,8 @@
 
 **Bắt đầu ở [08_mvc_tcp_worker/CODE_GIAY.md](08_mvc_tcp_worker/CODE_GIAY.md).** Đây là phần chính cần tự viết lại trong phòng thi. Không cần đi tuần tự tất cả thư mục01–08.
 
+**Khi đề khuyết một hàm/module:** đọc [cách xác định hợp đồng và thay theo đề](../06_thiet_ke_va_code_module/VI_DU_HAI_KIEU_DE.md), nhất là mụcC–E. Bản n²/long/Map RAM là ví dụ để hiểu luồng; không phải code chép nguyên xi cho mọi đề. Giữ chữ ký hàm, kiểu/thứ tự dữ liệu và DAO/owner mà đề đã cho.
+
 Theo3 ý thầy bạn vừa bổ sung, bản code giấy đã có cả **Worker chạy độc lập**, **trả View ngay sau khi start việc nền**, và **View tự GET hỏi trạng thái mỗi1s**. Đọc mục2 để thấy Controller/JSP, mục5 để thấy Worker tiếp tục accept và mục8 để phân biệt HTTP timeout với TCP timeout. Job của ví dụ lưu RAM; DAO/DB trong sơ đồ là phần phải thêm nếu đề yêu cầu lưu bền.
 
 ## Học gì và code ở đâu?
